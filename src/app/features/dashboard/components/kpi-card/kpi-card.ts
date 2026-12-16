@@ -13,6 +13,7 @@ export class KpiCard {
   readonly subtitle = input<string>('');
   readonly loading = input<boolean>(false);
   readonly liveBadge = input<boolean>(false);
+  readonly liveLabel = input<string>('Latest');
 
   protected readonly formattedDelta = computed(() => {
     const delta = this.deltaPercent();

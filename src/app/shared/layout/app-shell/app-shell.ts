@@ -1,18 +1,21 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { SocketService } from '../../../core/realtime/socket.service';
 import { SiteService } from '../../../core/sites/site.service';
 import { DateRangePreset } from '../../../core/utils/time.utils';
+import { AlertsDrawer } from '../alerts-drawer/alerts-drawer';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AlertsDrawer],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
 })
 export class AppShell {
   private readonly authService = inject(AuthService);
   private readonly siteService = inject(SiteService);
+  private readonly socketService = inject(SocketService);
   private readonly router = inject(Router);
 
   protected readonly user = this.authService.user;
@@ -22,6 +25,8 @@ export class AppShell {
   protected readonly sitesLoading = this.siteService.isLoading;
   protected readonly sitesError = this.siteService.error;
   protected readonly datePreset = this.siteService.datePreset;
+  protected readonly socketStatus = this.socketService.status;
+  protected readonly unreadAlerts = this.socketService.unreadCount;
   protected readonly mobileMenuOpen = signal(false);
 
   protected readonly datePresets: { value: DateRangePreset; label: string }[] = [
@@ -52,6 +57,10 @@ export class AppShell {
 
   protected retrySites(): void {
     this.siteService.reloadSites();
+  }
+
+  protected toggleAlerts(): void {
+    this.socketService.toggleDrawer();
   }
 
   protected signOut(): void {

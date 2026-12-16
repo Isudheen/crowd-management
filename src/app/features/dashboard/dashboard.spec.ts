@@ -2,21 +2,27 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { AnalyticsService } from '../../core/analytics/analytics.service';
-import { Site } from '../../core/models/api.models';
+import { LiveOccupancyEvent, Site } from '../../core/models/api.models';
+import { SocketService, SocketStatus } from '../../core/realtime/socket.service';
 import { SiteService } from '../../core/sites/site.service';
 import { DateRangePreset } from '../../core/utils/time.utils';
 import { Dashboard } from './dashboard';
 
 describe('Dashboard', () => {
+  let socketStatus: ReturnType<typeof signal<SocketStatus>>;
+  let liveOccupancy: ReturnType<typeof signal<LiveOccupancyEvent | null>>;
+
   beforeEach(() => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    socketStatus = signal<SocketStatus>('disconnected');
+    liveOccupancy = signal<LiveOccupancyEvent | null>(null);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('renders KPI metrics and refreshes data when requested', () => {
+  function setup() {
     const refreshTimeWindow = vi.fn();
     const reloadAll = vi.fn();
 
@@ -38,6 +44,13 @@ describe('Dashboard', () => {
             selectedSite: selectedSite.asReadonly(),
             datePreset: signal<DateRangePreset>('today').asReadonly(),
             refreshTimeWindow,
+          },
+        },
+        {
+          provide: SocketService,
+          useValue: {
+            status: socketStatus.asReadonly(),
+            liveOccupancyForSelectedSite: liveOccupancy.asReadonly(),
           },
         },
         {
@@ -93,12 +106,19 @@ describe('Dashboard', () => {
       ],
     });
 
+    return { refreshTimeWindow, reloadAll };
+  }
+
+  it('renders KPI metrics and refreshes data when requested', () => {
+    const { refreshTimeWindow, reloadAll } = setup();
+
     const fixture = TestBed.createComponent(Dashboard);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.textContent).toContain('Dubai Mall');
     expect(el.textContent).toContain('118');
+    expect(el.textContent).toContain('Latest');
     expect(el.textContent).toContain('4,520');
     expect(el.textContent).toContain('22m 30s');
     expect(el.textContent).toContain('+12.5%');
@@ -110,5 +130,27 @@ describe('Dashboard', () => {
     refreshBtn?.click();
     expect(refreshTimeWindow).toHaveBeenCalledTimes(1);
     expect(reloadAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('overrides live occupancy with real-time socket payload when connected', () => {
+    setup();
+    const fixture = TestBed.createComponent(Dashboard);
+    fixture.detectChanges();
+
+    socketStatus.set('connected');
+    liveOccupancy.set({
+      ts: 2000,
+      siteId: 'site-1',
+      siteOccupancy: 147,
+      zoneId: 'z-1',
+      zoneOccupancy: 52,
+      genderCount: { male: 80, female: 67 },
+    });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('147');
+    expect(el.textContent).toContain('Live');
+    expect(el.textContent).toContain('80M / 67F');
   });
 });

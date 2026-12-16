@@ -28,9 +28,10 @@
         label="Live Occupancy"
         [value]="liveOccupancyDisplay()"
         [deltaPercent]="analytics.occupancyDelta()"
-        deltaLabel="vs previous hour"
-        [loading]="analytics.occupancyResource.isLoading()"
+        [deltaLabel]="liveDeltaLabel()"
+        [loading]="analytics.occupancyResource.isLoading() && !isLiveStreaming()"
         [liveBadge]="true"
+        [liveLabel]="isLiveStreaming() ? 'Live' : 'Latest'"
       />
 
       <app-kpi-card

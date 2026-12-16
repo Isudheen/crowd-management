@@ -1,0 +1,103 @@
+@if (socket.drawerOpen()) {
+  <div
+    class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs"
+    (click)="socket.closeDrawer()"
+  ></div>
+
+  <aside
+    aria-label="Live alerts drawer"
+    class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-800 bg-slate-900 shadow-2xl"
+  >
+    <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+      <div>
+        <h2 class="text-base font-semibold text-white">Live Zone Alerts</h2>
+        <p class="text-xs text-slate-400">Real-time entry and exit events across sites</p>
+      </div>
+      <button
+        type="button"
+        (click)="socket.closeDrawer()"
+        aria-label="Close alerts drawer"
+        class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white"
+      >
+        Close
+      </button>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/50 px-5 py-2.5 text-xs">
+      <div class="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5">
+        <button
+          type="button"
+          (click)="setScope(false)"
+          class="rounded-md px-2.5 py-1 font-medium transition"
+          [class.bg-slate-800]="!currentSiteOnly()"
+          [class.text-white]="!currentSiteOnly()"
+          [class.text-slate-400]="currentSiteOnly()"
+        >
+          All sites
+        </button>
+        <button
+          type="button"
+          (click)="setScope(true)"
+          class="rounded-md px-2.5 py-1 font-medium transition"
+          [class.bg-slate-800]="currentSiteOnly()"
+          [class.text-white]="currentSiteOnly()"
+          [class.text-slate-400]="!currentSiteOnly()"
+        >
+          Current site
+        </button>
+      </div>
+
+      @if (socket.alerts().length > 0) {
+        <button
+          type="button"
+          (click)="socket.clearAlerts()"
+          class="text-xs font-medium text-slate-400 hover:text-slate-200"
+        >
+          Clear
+        </button>
+      }
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
+      @for (alert of displayedAlerts(); track alert.eventId) {
+        <article class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span
+                class="rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase"
+                [class.bg-emerald-500/15]="alert.direction === 'entry'"
+                [class.text-emerald-300]="alert.direction === 'entry'"
+                [class.bg-amber-500/15]="alert.direction !== 'entry'"
+                [class.text-amber-300]="alert.direction !== 'entry'"
+              >
+                {{ alert.direction }}
+              </span>
+              <span
+                class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                [class.bg-rose-500/15]="alert.severity === 'high'"
+                [class.text-rose-300]="alert.severity === 'high'"
+                [class.bg-amber-500/15]="alert.severity === 'medium'"
+                [class.text-amber-300]="alert.severity === 'medium'"
+                [class.bg-slate-800]="alert.severity !== 'high' && alert.severity !== 'medium'"
+                [class.text-slate-300]="alert.severity !== 'high' && alert.severity !== 'medium'"
+              >
+                {{ alert.severity }}
+              </span>
+            </div>
+            <time class="text-[11px] text-slate-500 tabular-nums">
+              {{ formatTimestamp(alert.ts) }}
+            </time>
+          </div>
+          <p class="mt-2 text-sm font-medium text-white">{{ alert.personName }}</p>
+          <p class="mt-0.5 text-xs text-slate-400">
+            {{ alert.zoneName }} · {{ alert.siteName }}
+          </p>
+        </article>
+      } @empty {
+        <div class="flex h-48 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/40 p-6 text-center text-xs text-slate-400">
+          No live alerts received yet. Events will appear here automatically.
+        </div>
+      }
+    </div>
+  </aside>
+}

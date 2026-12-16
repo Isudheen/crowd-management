@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { AnalyticsService } from '../../core/analytics/analytics.service';
+import { SocketService } from '../../core/realtime/socket.service';
 import { SiteService } from '../../core/sites/site.service';
 import { formatDwellMinutes } from '../../core/utils/format.utils';
 import { DemographicsChart } from './components/demographics-chart/demographics-chart';
@@ -16,10 +17,23 @@ const NUMBER_FORMAT = new Intl.NumberFormat('en-US');
 })
 export class Dashboard {
   private readonly siteService = inject(SiteService);
+  private readonly socketService = inject(SocketService);
   protected readonly analytics = inject(AnalyticsService);
 
   protected readonly selectedSite = this.siteService.selectedSite;
   protected readonly datePreset = this.siteService.datePreset;
+  protected readonly isLiveStreaming = computed(
+    () =>
+      this.socketService.status() === 'connected' &&
+      this.socketService.liveOccupancyForSelectedSite() !== null,
+  );
+  protected readonly liveDeltaLabel = computed(() => {
+    const live = this.socketService.liveOccupancyForSelectedSite();
+    if (live?.genderCount) {
+      return `vs prev hr · ${live.genderCount.male}M / ${live.genderCount.female}F`;
+    }
+    return 'vs previous hour';
+  });
 
   protected readonly includeDateInLabels = computed(() => this.datePreset() !== 'today');
 
@@ -46,7 +60,8 @@ export class Dashboard {
   });
 
   protected readonly liveOccupancyDisplay = computed(() => {
-    const value = this.analytics.estimatedLiveOccupancy();
+    const live = this.socketService.liveOccupancyForSelectedSite()?.siteOccupancy;
+    const value = live ?? this.analytics.estimatedLiveOccupancy();
     return value === null ? '—' : NUMBER_FORMAT.format(value);
   });
 

@@ -112,3 +112,29 @@ export interface EntryExitResponse {
   totalPages: number;
   records: EntryExitRecord[];
 }
+
+export interface AlertEvent {
+  ts: number;
+  eventId: string;
+  direction: 'entry' | 'exit' | string;
+  personName: string;
+  personId: string;
+  severity: SecurityLevel | string;
+  zoneName: string;
+  zoneId: string;
+  siteName: string;
+  siteId: string;
+}
+
+export interface LiveOccupancyEvent {
+  ts: number;
+  siteId: string;
+  siteOccupancy: number;
+  zoneId: string;
+  zoneOccupancy: number;
+  genderCount?: {
+    male: number;
+    female: number;
+  };
+}
+

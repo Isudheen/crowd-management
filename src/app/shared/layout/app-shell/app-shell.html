@@ -114,14 +114,38 @@
       </div>
 
       <div class="flex items-center gap-3">
+        <span
+          class="hidden items-center gap-1.5 rounded-full border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] font-medium sm:inline-flex"
+          [class.text-emerald-300]="socketStatus() === 'connected'"
+          [class.text-amber-300]="socketStatus() === 'connecting'"
+          [class.text-rose-300]="socketStatus() === 'error'"
+          [class.text-slate-400]="socketStatus() === 'disconnected'"
+        >
+          <span
+            class="h-1.5 w-1.5 rounded-full"
+            [class.bg-emerald-400]="socketStatus() === 'connected'"
+            [class.bg-amber-400]="socketStatus() === 'connecting'"
+            [class.bg-rose-400]="socketStatus() === 'error'"
+            [class.bg-slate-500]="socketStatus() === 'disconnected'"
+          ></span>
+          {{ socketStatus() === 'connected' ? 'Live' : socketStatus() }}
+        </span>
+
         <button
           type="button"
           aria-label="Alerts"
+          (click)="toggleAlerts()"
           class="relative rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
         >
           Alerts
-          <span class="ml-1.5 inline-flex items-center justify-center rounded-full bg-slate-700 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">
-            0
+          <span
+            class="ml-1.5 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+            [class.bg-teal-500]="unreadAlerts() > 0"
+            [class.text-slate-950]="unreadAlerts() > 0"
+            [class.bg-slate-700]="unreadAlerts() === 0"
+            [class.text-slate-200]="unreadAlerts() === 0"
+          >
+            {{ unreadAlerts() }}
           </span>
         </button>
 
@@ -147,3 +171,5 @@
     </main>
   </div>
 </div>
+
+<app-alerts-drawer />

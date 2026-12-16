@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import { AuthService } from '../../../core/auth/auth.service';
 import { JwtClaims, Site } from '../../../core/models/api.models';
+import { SocketService, SocketStatus } from '../../../core/realtime/socket.service';
 import { SiteService } from '../../../core/sites/site.service';
 import { DateRangePreset } from '../../../core/utils/time.utils';
 import { AppShell } from './app-shell';
@@ -31,12 +32,14 @@ describe('AppShell', () => {
   let selectSiteSpy: ReturnType<typeof vi.fn>;
   let setDatePresetSpy: ReturnType<typeof vi.fn>;
   let reloadSitesSpy: ReturnType<typeof vi.fn>;
+  let toggleDrawerSpy: ReturnType<typeof vi.fn>;
   let logoutSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     selectSiteSpy = vi.fn();
     setDatePresetSpy = vi.fn();
     reloadSitesSpy = vi.fn();
+    toggleDrawerSpy = vi.fn();
     logoutSpy = vi.fn();
 
     const user = signal<JwtClaims | null>({
@@ -74,11 +77,24 @@ describe('AppShell', () => {
             reloadSites: reloadSitesSpy,
           },
         },
+        {
+          provide: SocketService,
+          useValue: {
+            status: signal<SocketStatus>('connected').asReadonly(),
+            unreadCount: signal(3).asReadonly(),
+            drawerOpen: signal(false).asReadonly(),
+            alerts: signal([]).asReadonly(),
+            filteredAlerts: signal([]).asReadonly(),
+            toggleDrawer: toggleDrawerSpy,
+            closeDrawer: vi.fn(),
+            clearAlerts: vi.fn(),
+          },
+        },
       ],
     }).compileComponents();
   });
 
-  it('renders navigation links, site options, and user info', () => {
+  it('renders navigation links, site options, live status, and unread alert count', () => {
     const fixture = TestBed.createComponent(AppShell);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -92,9 +108,11 @@ describe('AppShell', () => {
     expect(siteOptions).toEqual(['Dubai Mall (Dubai)', 'Tokyo Station (Tokyo)']);
 
     expect(el.textContent).toContain('Test Account');
+    expect(el.textContent).toContain('Live');
+    expect(el.querySelector('button[aria-label="Alerts"]')?.textContent).toContain('3');
   });
 
-  it('delegates site change, date preset change, and sign out', () => {
+  it('delegates site change, date preset change, alerts toggle, and sign out', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
@@ -111,6 +129,9 @@ describe('AppShell', () => {
     presetSelect.value = 'last24h';
     presetSelect.dispatchEvent(new Event('change'));
     expect(setDatePresetSpy).toHaveBeenCalledWith('last24h');
+
+    el.querySelector<HTMLButtonElement>('button[aria-label="Alerts"]')?.click();
+    expect(toggleDrawerSpy).toHaveBeenCalledTimes(1);
 
     const signOutBtn = Array.from(el.querySelectorAll('button')).find(
       (b) => b.textContent?.trim() === 'Sign out',
