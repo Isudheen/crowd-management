@@ -73,7 +73,12 @@ describe('Dashboard', () => {
               femalePercent: 45.8,
             }).asReadonly(),
             footfallResource: {
-              value: signal({ siteId: 'site-1', fromUtc: 0, toUtc: 1, footfall: 4520 }).asReadonly(),
+              value: signal({
+                siteId: 'site-1',
+                fromUtc: 0,
+                toUtc: 1,
+                footfall: 4520,
+              }).asReadonly(),
               isLoading: signal(false).asReadonly(),
               error: signal(undefined).asReadonly(),
               reload: vi.fn(),

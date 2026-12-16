@@ -2,7 +2,9 @@
   <div class="flex items-center justify-between gap-2">
     <p class="text-xs font-medium uppercase tracking-wider text-slate-400">{{ label() }}</p>
     @if (liveBadge()) {
-      <span class="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-2.5 py-0.5 text-[11px] font-medium text-teal-300 ring-1 ring-inset ring-teal-500/30">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-2.5 py-0.5 text-[11px] font-medium text-teal-300 ring-1 ring-inset ring-teal-500/30"
+      >
         <span class="h-1.5 w-1.5 rounded-full bg-teal-400"></span>
         {{ liveLabel() }}
       </span>

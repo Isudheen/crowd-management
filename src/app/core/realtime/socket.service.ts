@@ -7,10 +7,7 @@ import { SiteService } from '../sites/site.service';
 
 export type SocketStatus = 'disconnected' | 'connecting' | 'connected' | 'error';
 
-export type SocketFactory = (
-  uri: string,
-  opts?: Partial<ManagerOptions & SocketOptions>,
-) => Socket;
+export type SocketFactory = (uri: string, opts?: Partial<ManagerOptions & SocketOptions>) => Socket;
 
 export const SOCKET_IO_FACTORY = new InjectionToken<SocketFactory>('SOCKET_IO_FACTORY', {
   providedIn: 'root',

@@ -104,10 +104,7 @@ export class AnalyticsService {
     if (buckets.length < 2) {
       return null;
     }
-    return computePercentDelta(
-      buckets[buckets.length - 1].avg,
-      buckets[buckets.length - 2].avg,
-    );
+    return computePercentDelta(buckets[buckets.length - 1].avg, buckets[buckets.length - 2].avg);
   });
 
   readonly demographicsBuckets = computed(() => this.demographicsResource.value()?.buckets ?? []);

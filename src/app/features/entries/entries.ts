@@ -48,9 +48,7 @@ export class Entries {
   protected readonly records = computed<EntryExitRecord[]>(
     () => this.entriesResource.value()?.records ?? [],
   );
-  protected readonly totalRecords = computed(
-    () => this.entriesResource.value()?.totalRecords ?? 0,
-  );
+  protected readonly totalRecords = computed(() => this.entriesResource.value()?.totalRecords ?? 0);
   protected readonly totalPages = computed(() =>
     Math.max(1, this.entriesResource.value()?.totalPages ?? 1),
   );

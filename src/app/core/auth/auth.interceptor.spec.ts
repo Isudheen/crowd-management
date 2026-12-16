@@ -73,10 +73,7 @@ describe('authInterceptor', () => {
     });
 
     const req = httpTesting.expectOne(`${environment.apiBaseUrl}/api/auth/login`);
-    req.flush(
-      { errorMessage: 'Invalid credentials' },
-      { status: 401, statusText: 'Unauthorized' },
-    );
+    req.flush({ errorMessage: 'Invalid credentials' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(authServiceMock.logout).not.toHaveBeenCalled();
     expect(routerMock.navigate).not.toHaveBeenCalled();

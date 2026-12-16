@@ -34,7 +34,9 @@
   </div>
 
   @if (!selectedSite()) {
-    <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400">
+    <div
+      class="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400"
+    >
       Select or wait for a site to view crowd entries.
     </div>
   } @else if (entriesResource.isLoading()) {
@@ -44,7 +46,9 @@
       }
     </div>
   } @else if (entriesResource.error()) {
-    <div class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-8 text-center">
+    <div
+      class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-8 text-center"
+    >
       <p class="text-sm text-rose-200">Unable to load crowd entry records.</p>
       <button
         type="button"
@@ -58,7 +62,9 @@
     <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-800 text-left text-sm">
-          <thead class="bg-slate-950/60 text-xs font-medium uppercase tracking-wider text-slate-400">
+          <thead
+            class="bg-slate-950/60 text-xs font-medium uppercase tracking-wider text-slate-400"
+          >
             <tr>
               <th scope="col" class="px-4 py-3.5">Visitor</th>
               <th scope="col" class="px-4 py-3.5">Gender</th>
@@ -86,8 +92,12 @@
                       [class.text-rose-300]="record.severity === 'high'"
                       [class.bg-amber-500/15]="record.severity === 'medium'"
                       [class.text-amber-300]="record.severity === 'medium'"
-                      [class.bg-slate-800]="record.severity !== 'high' && record.severity !== 'medium'"
-                      [class.text-slate-300]="record.severity !== 'high' && record.severity !== 'medium'"
+                      [class.bg-slate-800]="
+                        record.severity !== 'high' && record.severity !== 'medium'
+                      "
+                      [class.text-slate-300]="
+                        record.severity !== 'high' && record.severity !== 'medium'
+                      "
                     >
                       {{ record.severity }}
                     </span>
@@ -100,12 +110,16 @@
                   @if (record.exitLocal; as exitTime) {
                     <span class="text-slate-300">{{ exitTime }}</span>
                   } @else {
-                    <span class="inline-flex items-center rounded-full bg-teal-500/15 px-2.5 py-0.5 text-xs font-medium text-teal-300 ring-1 ring-inset ring-teal-500/30">
+                    <span
+                      class="inline-flex items-center rounded-full bg-teal-500/15 px-2.5 py-0.5 text-xs font-medium text-teal-300 ring-1 ring-inset ring-teal-500/30"
+                    >
                       Still Inside
                     </span>
                   }
                 </td>
-                <td class="whitespace-nowrap px-4 py-3 text-right font-medium text-slate-200 tabular-nums">
+                <td
+                  class="whitespace-nowrap px-4 py-3 text-right font-medium text-slate-200 tabular-nums"
+                >
                   {{ formatDwell(record) }}
                 </td>
               </tr>
@@ -120,7 +134,9 @@
         </table>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-950/40 px-4 py-3 text-xs text-slate-400">
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-950/40 px-4 py-3 text-xs text-slate-400"
+      >
         <p>{{ rangeSummary() }}</p>
 
         <nav aria-label="Pagination" class="flex items-center gap-1.5">

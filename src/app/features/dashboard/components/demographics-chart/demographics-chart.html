@@ -6,7 +6,9 @@
     @if (loading()) {
       <div class="mt-4 h-64 w-full animate-pulse rounded-xl bg-slate-800/70"></div>
     } @else if (hasError()) {
-      <div class="mt-4 flex h-64 flex-col items-center justify-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-center">
+      <div
+        class="mt-4 flex h-64 flex-col items-center justify-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-center"
+      >
         <p class="text-sm text-rose-200">Unable to load demographics.</p>
         <button
           type="button"
@@ -17,7 +19,9 @@
         </button>
       </div>
     } @else if (maleTotal() + femaleTotal() === 0) {
-      <div class="mt-4 flex h-64 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/40 text-sm text-slate-400">
+      <div
+        class="mt-4 flex h-64 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/40 text-sm text-slate-400"
+      >
         No demographics data available.
       </div>
     } @else {
@@ -50,7 +54,9 @@
     @if (loading()) {
       <div class="mt-4 h-72 w-full animate-pulse rounded-xl bg-slate-800/70"></div>
     } @else if (hasError()) {
-      <div class="mt-4 flex h-72 flex-col items-center justify-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/5 p-6 text-center">
+      <div
+        class="mt-4 flex h-72 flex-col items-center justify-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/5 p-6 text-center"
+      >
         <p class="text-sm text-rose-200">Unable to load demographics timeline.</p>
         <button
           type="button"
@@ -61,7 +67,9 @@
         </button>
       </div>
     } @else if (buckets().length === 0) {
-      <div class="mt-4 flex h-72 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/40 text-sm text-slate-400">
+      <div
+        class="mt-4 flex h-72 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/40 text-sm text-slate-400"
+      >
         No demographics buckets available for this time range.
       </div>
     } @else {

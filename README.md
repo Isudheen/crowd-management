@@ -1,13 +1,22 @@
-# Kloudspot — Crowd Management System
+# Kloudspot Crowd Management System
 
-Single-page analytics and live occupancy monitoring dashboard built with **Modern Angular (v22)**, **Tailwind CSS**, and **Vitest**, targeting the Kloudspot staging backend and Netlify static hosting.
+Responsive single-page analytics and live occupancy dashboard built with Angular 22, Tailwind CSS, Chart.js, and Socket.IO.
+
+## Features
+
+- **Authentication:** JWT login with password visibility toggle, inline validation/error handling, HTTP Bearer interceptor, and route guards (`/login`, `/dashboard`, `/entries`).
+- **Site & Time Context:** Multi-site selector with timezone-aware date windows (`Today`, `Last 24 Hours`, `Last 7 Days`) and period-over-period comparisons.
+- **Overview Dashboard:** Live Occupancy, Footfall, and Average Dwell Time KPIs alongside an hourly Occupancy timeline and Male/Female Demographics doughnut + timeline charts.
+- **Crowd Entries:** Server-paginated visitor entry/exit table showing zone severity, active (`Still Inside`) status, and dwell durations.
+- **Real-Time Updates:** Socket.IO integration for live occupancy counts (`live_occupancy`) and zone entry/exit alerts (`alert`) in a slide-over drawer.
 
 ## Tech Stack
 
-- **Framework:** Angular 22 (standalone components, Signals, `OnPush`, functional routing & HTTP)
-- **Styling:** Tailwind CSS v4
-- **Testing:** Vitest (`@angular/build:unit-test`)
-- **Hosting:** Netlify (`netlify.toml` SPA fallback)
+- Angular 22 (standalone components, Signals, `httpResource`, `linkedSignal`, functional guards/interceptors)
+- Tailwind CSS v4
+- Chart.js
+- Socket.IO Client
+- Vitest (`@angular/build:unit-test`)
 
 ## Local Development
 
@@ -18,18 +27,21 @@ npm start
 
 Open `http://localhost:4200/`.
 
-## Scripts
+## Testing & Build
 
-- `npm start` — Run local dev server
-- `npm run build` — Production build (`dist/crowd-management/browser`)
-- `npm test` — Run unit tests via Vitest
+```bash
+npx ng test --watch=false
+npm run build
+```
 
-## Incremental Feature Roadmap
+Production output is generated in `dist/crowd-management/browser`.
 
-1. **Step 1 (Done):** Angular 22 + Tailwind + Vitest workspace scaffold, environments, typed API models, and Netlify SPA config
-2. **Step 2:** Authentication (`AuthService`, `authInterceptor`, `authGuard`, Login screen)
-3. **Step 3:** App shell, site selector, and timezone-aware date window utilities
-4. **Step 4:** Overview Dashboard KPIs & Occupancy / Demographics charts
-5. **Step 5:** Paginated Crowd Entries table
-6. **Step 6:** Real-time Socket.IO live occupancy & alerts feed
-7. **Step 7:** Figma visual polish, QA, and Netlify production deployment
+## Netlify Deployment
+
+`netlify.toml` is configured for static SPA hosting:
+
+- **Build command:** `npm run build`
+- **Publish directory:** `dist/crowd-management/browser`
+- **SPA fallback:** `/* -> /index.html` (`200`)
+
+Connect the GitHub repository in Netlify (or deploy via `npx netlify-cli deploy --prod`) with the settings above.

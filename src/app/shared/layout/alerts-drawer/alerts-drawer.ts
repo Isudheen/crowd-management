@@ -5,6 +5,9 @@ import { SocketService } from '../../../core/realtime/socket.service';
   selector: 'app-alerts-drawer',
   templateUrl: './alerts-drawer.html',
   styleUrl: './alerts-drawer.css',
+  host: {
+    '(document:keydown.escape)': 'socket.closeDrawer()',
+  },
 })
 export class AlertsDrawer {
   protected readonly socket = inject(SocketService);

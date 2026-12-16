@@ -137,4 +137,3 @@ export interface LiveOccupancyEvent {
     female: number;
   };
 }
-

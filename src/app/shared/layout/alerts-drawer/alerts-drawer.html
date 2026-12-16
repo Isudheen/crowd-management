@@ -23,7 +23,9 @@
       </button>
     </div>
 
-    <div class="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/50 px-5 py-2.5 text-xs">
+    <div
+      class="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/50 px-5 py-2.5 text-xs"
+    >
       <div class="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5">
         <button
           type="button"
@@ -89,12 +91,12 @@
             </time>
           </div>
           <p class="mt-2 text-sm font-medium text-white">{{ alert.personName }}</p>
-          <p class="mt-0.5 text-xs text-slate-400">
-            {{ alert.zoneName }} · {{ alert.siteName }}
-          </p>
+          <p class="mt-0.5 text-xs text-slate-400">{{ alert.zoneName }} · {{ alert.siteName }}</p>
         </article>
       } @empty {
-        <div class="flex h-48 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/40 p-6 text-center text-xs text-slate-400">
+        <div
+          class="flex h-48 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/40 p-6 text-center text-xs text-slate-400"
+        >
           No live alerts received yet. Events will appear here automatically.
         </div>
       }

@@ -11,8 +11,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./shared/layout/app-shell/app-shell').then((m) => m.AppShell),
+    loadComponent: () => import('./shared/layout/app-shell/app-shell').then((m) => m.AppShell),
     children: [
       {
         path: '',

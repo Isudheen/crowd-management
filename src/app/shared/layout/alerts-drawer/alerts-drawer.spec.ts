@@ -78,7 +78,9 @@ describe('AlertsDrawer', () => {
     clearBtn.click();
     expect(clearAlerts).toHaveBeenCalledTimes(1);
 
-    const closeBtn = el.querySelector<HTMLButtonElement>('button[aria-label="Close alerts drawer"]')!;
+    const closeBtn = el.querySelector<HTMLButtonElement>(
+      'button[aria-label="Close alerts drawer"]',
+    )!;
     closeBtn.click();
     expect(closeDrawer).toHaveBeenCalledTimes(1);
   });
@@ -88,5 +90,12 @@ describe('AlertsDrawer', () => {
     const fixture = TestBed.createComponent(AlertsDrawer);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('aside')).toBeNull();
+  });
+
+  it('closes drawer on Escape key press', () => {
+    const fixture = TestBed.createComponent(AlertsDrawer);
+    fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(closeDrawer).toHaveBeenCalledTimes(1);
   });
 });

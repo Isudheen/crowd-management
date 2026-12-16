@@ -78,9 +78,7 @@ describe('AnalyticsService', () => {
       dwellRecords: 35,
     });
 
-    const occupancyReq = httpTesting.expectOne(
-      `${environment.apiBaseUrl}/api/analytics/occupancy`,
-    );
+    const occupancyReq = httpTesting.expectOne(`${environment.apiBaseUrl}/api/analytics/occupancy`);
     occupancyReq.flush({
       siteId: 'site-1',
       fromUtc: 2000,

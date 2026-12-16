@@ -54,7 +54,12 @@ function getOffsetMs(utcMs: number, timeZone: string): number {
   return zonedAsUtc - roundedUtc;
 }
 
-function zonedDateToUtcMidnight(year: number, month: number, day: number, timeZone: string): number {
+function zonedDateToUtcMidnight(
+  year: number,
+  month: number,
+  day: number,
+  timeZone: string,
+): number {
   const naiveMidnight = Date.UTC(year, month - 1, day, 0, 0, 0);
   const firstGuess = naiveMidnight - getOffsetMs(naiveMidnight, timeZone);
   return naiveMidnight - getOffsetMs(firstGuess, timeZone);
@@ -88,12 +93,7 @@ export function getDateRangeWindow(
   const todayStart = getStartOfDayUtc(nowMs, timeZone);
   const elapsed = Math.max(0, nowMs - todayStart);
   const prevRef = getZonedParts(todayStart - 43_200_000, timeZone);
-  const yesterdayStart = zonedDateToUtcMidnight(
-    prevRef.year,
-    prevRef.month,
-    prevRef.day,
-    timeZone,
-  );
+  const yesterdayStart = zonedDateToUtcMidnight(prevRef.year, prevRef.month, prevRef.day, timeZone);
 
   return {
     current: { fromUtc: todayStart, toUtc: nowMs },
