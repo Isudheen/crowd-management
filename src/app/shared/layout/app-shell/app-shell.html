@@ -1,0 +1,149 @@
+<div class="min-h-screen bg-slate-950 text-slate-100 flex">
+  @if (mobileMenuOpen()) {
+    <div
+      class="fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-xs lg:hidden"
+      (click)="closeMobileMenu()"
+    ></div>
+  }
+
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-800 bg-slate-900 transition-transform duration-200 lg:static lg:translate-x-0"
+    [class.translate-x-0]="mobileMenuOpen()"
+    [class.-translate-x-full]="!mobileMenuOpen()"
+  >
+    <div class="flex h-16 items-center justify-between border-b border-slate-800 px-5">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500 text-sm font-bold text-slate-950">
+          K
+        </span>
+        <div>
+          <p class="text-sm font-semibold text-white leading-tight">Kloudspot</p>
+          <p class="text-[11px] text-slate-400">Crowd Analytics</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        (click)="closeMobileMenu()"
+        aria-label="Close navigation"
+        class="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+      >
+        ✕
+      </button>
+    </div>
+
+    <nav aria-label="Primary navigation" class="flex-1 space-y-1 p-3">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/30"
+        (click)="closeMobileMenu()"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+      >
+        <span>Overview</span>
+      </a>
+      <a
+        routerLink="/entries"
+        routerLinkActive="bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/30"
+        (click)="closeMobileMenu()"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+      >
+        <span>Crowd Entries</span>
+      </a>
+    </nav>
+
+    @if (selectedSite(); as site) {
+      <div class="border-t border-slate-800 p-4 text-xs text-slate-400">
+        <p class="font-medium text-slate-200">{{ site.name }}</p>
+        <p class="mt-0.5">{{ site.city }}, {{ site.country }} · {{ site.timezone }}</p>
+      </div>
+    }
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/90 px-4 py-3 backdrop-blur-sm sm:px-6">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="toggleMobileMenu()"
+          aria-label="Open navigation"
+          class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-sm text-slate-200 hover:bg-slate-700 lg:hidden"
+        >
+          ☰
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          @if (sitesLoading()) {
+            <span class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-400">
+              Loading sites...
+            </span>
+          } @else if (sitesError()) {
+            <button
+              type="button"
+              (click)="retrySites()"
+              class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-200 hover:bg-rose-500/20"
+            >
+              Failed to load sites · Retry
+            </button>
+          } @else {
+            <label class="sr-only" for="site-selector">Select site</label>
+            <select
+              id="site-selector"
+              aria-label="Select site"
+              [value]="selectedSiteId() ?? ''"
+              (change)="onSiteChange($event)"
+              class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-100 focus:border-teal-400 focus:outline-none sm:text-sm"
+            >
+              @for (site of sites(); track site.siteId) {
+                <option [value]="site.siteId">{{ site.name }} ({{ site.city }})</option>
+              }
+            </select>
+          }
+
+          <label class="sr-only" for="date-preset-selector">Time range</label>
+          <select
+            id="date-preset-selector"
+            aria-label="Time range"
+            [value]="datePreset()"
+            (change)="onPresetChange($event)"
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-100 focus:border-teal-400 focus:outline-none sm:text-sm"
+          >
+            @for (preset of datePresets; track preset.value) {
+              <option [value]="preset.value">{{ preset.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Alerts"
+          class="relative rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+        >
+          Alerts
+          <span class="ml-1.5 inline-flex items-center justify-center rounded-full bg-slate-700 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">
+            0
+          </span>
+        </button>
+
+        @if (user(); as currentUser) {
+          <div class="hidden text-right sm:block">
+            <p class="text-xs font-medium text-slate-100">{{ currentUser.name }}</p>
+            <p class="text-[11px] text-slate-400">{{ currentUser.email }}</p>
+          </div>
+        }
+
+        <button
+          type="button"
+          (click)="signOut()"
+          class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+        >
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6">
+      <router-outlet />
+    </main>
+  </div>
+</div>

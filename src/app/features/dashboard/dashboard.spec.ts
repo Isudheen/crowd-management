@@ -1,32 +1,34 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { vi } from 'vitest';
-import { AuthService } from '../../core/auth/auth.service';
-import { JwtClaims } from '../../core/models/api.models';
+import { Site } from '../../core/models/api.models';
+import { SiteService } from '../../core/sites/site.service';
 import { Dashboard } from './dashboard';
 
 describe('Dashboard', () => {
-  it('renders user identity and signs out to /login', () => {
-    const logoutSpy = vi.fn();
-    const navigateSpy = vi.fn().mockResolvedValue(true);
-    const userSignal = signal<JwtClaims | null>({
-      sub: '1',
-      email: 'test@test.com',
-      name: 'Test Account',
-      role: 'user',
-      iat: 1000,
-      exp: 9999999999,
+  it('displays the selected site and active time preset', () => {
+    const selectedSite = signal<Site | null>({
+      siteId: 'site-1',
+      name: 'Dubai Mall',
+      city: 'Dubai',
+      country: 'UAE',
+      timezone: 'Asia/Dubai',
+      zones: [],
     });
 
     TestBed.configureTestingModule({
       imports: [Dashboard],
       providers: [
         {
-          provide: AuthService,
-          useValue: { user: userSignal.asReadonly(), logout: logoutSpy },
+          provide: SiteService,
+          useValue: {
+            selectedSite: selectedSite.asReadonly(),
+            datePreset: signal('today').asReadonly(),
+            timeWindows: signal({
+              current: { fromUtc: 1000, toUtc: 2000 },
+              previous: { fromUtc: 0, toUtc: 1000 },
+            }).asReadonly(),
+          },
         },
-        { provide: Router, useValue: { navigate: navigateSpy } },
       ],
     });
 
@@ -34,11 +36,8 @@ describe('Dashboard', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.textContent).toContain('Test Account');
-    expect(el.textContent).toContain('test@test.com');
-
-    el.querySelector<HTMLButtonElement>('button')?.click();
-    expect(logoutSpy).toHaveBeenCalledTimes(1);
-    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    expect(el.textContent).toContain('Dubai Mall');
+    expect(el.textContent).toContain('Asia/Dubai');
+    expect(el.textContent).toContain('today');
   });
 });

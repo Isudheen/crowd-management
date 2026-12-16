@@ -1,19 +1,16 @@
-<main class="min-h-screen bg-slate-950 text-slate-100 p-6">
-  <header class="mx-auto flex max-w-6xl items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/80 px-6 py-4">
-    <div>
-      <h1 class="text-lg font-semibold text-white">Overview Dashboard</h1>
-      @if (user(); as currentUser) {
-        <p class="text-xs text-slate-400">
-          Signed in as {{ currentUser.name }} ({{ currentUser.email }})
-        </p>
-      }
-    </div>
-    <button
-      type="button"
-      (click)="signOut()"
-      class="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
-    >
-      Sign out
-    </button>
-  </header>
-</main>
+<section class="mx-auto max-w-6xl space-y-6">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+    <h1 class="text-xl font-semibold text-white">Overview Dashboard</h1>
+    @if (selectedSite(); as site) {
+      <p class="mt-1 text-sm text-slate-400">
+        Monitoring <span class="font-medium text-slate-200">{{ site.name }}</span> ({{ site.timezone }}) ·
+        Range: <span class="font-medium text-teal-300">{{ datePreset() }}</span>
+      </p>
+      <p class="mt-2 text-xs text-slate-500">
+        Window UTC: {{ timeWindows().current.fromUtc }} – {{ timeWindows().current.toUtc }}
+      </p>
+    } @else {
+      <p class="mt-1 text-sm text-slate-400">Select a site to inspect live occupancy and analytics.</p>
+    }
+  </div>
+</section>

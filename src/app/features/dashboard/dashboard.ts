@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
+import { SiteService } from '../../core/sites/site.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -8,13 +7,9 @@ import { AuthService } from '../../core/auth/auth.service';
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
-  private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  private readonly siteService = inject(SiteService);
 
-  protected readonly user = this.authService.user;
-
-  protected signOut(): void {
-    this.authService.logout();
-    void this.router.navigate(['/login']);
-  }
+  protected readonly selectedSite = this.siteService.selectedSite;
+  protected readonly datePreset = this.siteService.datePreset;
+  protected readonly timeWindows = this.siteService.timeWindows;
 }

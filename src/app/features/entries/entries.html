@@ -1,0 +1,13 @@
+<section class="mx-auto max-w-6xl space-y-6">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+    <h1 class="text-xl font-semibold text-white">Crowd Entries</h1>
+    @if (selectedSite(); as site) {
+      <p class="mt-1 text-sm text-slate-400">
+        Visit-level entry and exit records for
+        <span class="font-medium text-slate-200">{{ site.name }}</span>.
+      </p>
+    } @else {
+      <p class="mt-1 text-sm text-slate-400">Select a site to inspect entry and exit records.</p>
+    }
+  </div>
+</section>
