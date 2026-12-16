@@ -141,8 +141,8 @@ describe('Entries', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.textContent).toContain('John Prohaska');
-    expect(el.textContent).toContain('Still Inside');
-    expect(el.textContent).toContain('Active');
+    expect(el.textContent).toContain('female');
+    expect(el.textContent).toContain('--');
     expect(el.textContent).toContain('Lewis Hahn');
     expect(el.textContent).toContain('22m 30s');
     expect(el.textContent).toContain('Showing 1–10 of 25');
@@ -159,9 +159,7 @@ describe('Entries', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const nextBtn = Array.from(el.querySelectorAll('button')).find(
-      (b) => b.textContent?.trim() === 'Next',
-    )!;
+    const nextBtn = el.querySelector<HTMLButtonElement>('button[aria-label="Next page"]')!;
     nextBtn.click();
     fixture.detectChanges();
 

@@ -9,7 +9,7 @@ import { KpiCard } from './kpi-card';
       [label]="label"
       [value]="value"
       [deltaPercent]="deltaPercent"
-      [deltaLabel]="deltaLabel"
+      [comparisonPeriod]="comparisonPeriod"
       [loading]="loading"
       [liveBadge]="liveBadge"
     />
@@ -19,7 +19,7 @@ class TestHost {
   label = "Today's Footfall";
   value = '1,234';
   deltaPercent: number | null = 12.5;
-  deltaLabel = 'vs yesterday';
+  comparisonPeriod = 'yesterday';
   loading = false;
   liveBadge = false;
 }
@@ -39,8 +39,7 @@ describe('KpiCard', () => {
 
     expect(el.textContent).toContain("Today's Footfall");
     expect(el.textContent).toContain('1,234');
-    expect(el.textContent).toContain('+12.5%');
-    expect(el.textContent).toContain('vs yesterday');
+    expect(el.textContent).toContain('12.5% More than yesterday');
     expect(el.textContent).toContain('Latest');
   });
 

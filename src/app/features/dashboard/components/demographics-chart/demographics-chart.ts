@@ -44,16 +44,17 @@ export class DemographicsChart {
           datasets: [
             {
               data: [male, female],
-              backgroundColor: ['#38bdf8', '#f472b6'],
-              borderColor: '#0f172a',
-              borderWidth: 2,
+              backgroundColor: ['#7BA3A6', '#B2DCDE'],
+              borderWidth: 0,
+              borderRadius: 10,
+              spacing: 4,
             },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '66%',
+          cutout: '72%',
           plugins: {
             legend: { display: false },
           },
@@ -79,6 +80,14 @@ export class DemographicsChart {
 
       const labels = buckets.map((b) => formatBucketLabel(b.local, includeDate));
 
+      const maleGradient = ctx.createLinearGradient(0, 0, 0, 240);
+      maleGradient.addColorStop(0, 'rgba(123, 163, 166, 0.2)');
+      maleGradient.addColorStop(1, 'rgba(123, 163, 166, 0.0)');
+
+      const femaleGradient = ctx.createLinearGradient(0, 0, 0, 240);
+      femaleGradient.addColorStop(0, 'rgba(178, 220, 222, 0.2)');
+      femaleGradient.addColorStop(1, 'rgba(178, 220, 222, 0.0)');
+
       const chart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -87,20 +96,24 @@ export class DemographicsChart {
             {
               label: 'Male',
               data: buckets.map((b) => Math.round(b.male * 10) / 10),
-              borderColor: '#38bdf8',
-              backgroundColor: 'rgba(56, 189, 248, 0.1)',
+              borderColor: '#7BA3A6',
+              backgroundColor: maleGradient,
               borderWidth: 2,
-              tension: 0.35,
-              pointRadius: 2,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 0,
+              pointHoverRadius: 4,
             },
             {
               label: 'Female',
               data: buckets.map((b) => Math.round(b.female * 10) / 10),
-              borderColor: '#f472b6',
-              backgroundColor: 'rgba(244, 114, 182, 0.1)',
+              borderColor: '#B2DCDE',
+              backgroundColor: femaleGradient,
               borderWidth: 2,
-              tension: 0.35,
-              pointRadius: 2,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 0,
+              pointHoverRadius: 4,
             },
           ],
         },
@@ -108,19 +121,31 @@ export class DemographicsChart {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: {
-              labels: { color: '#cbd5e1', boxWidth: 12 },
-            },
+            legend: { display: false },
           },
           scales: {
             x: {
-              grid: { color: 'rgba(148, 163, 184, 0.1)' },
-              ticks: { color: '#94a3b8', maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
+              border: { color: '#E5E7EB' },
+              grid: { color: '#F1F5F9' },
+              ticks: { color: '#6B7280', maxRotation: 0, autoSkip: true, maxTicksLimit: 11 },
+              title: {
+                display: true,
+                text: 'Time',
+                color: '#374151',
+                font: { size: 12, weight: 500 },
+              },
             },
             y: {
               beginAtZero: true,
-              grid: { color: 'rgba(148, 163, 184, 0.1)' },
-              ticks: { color: '#94a3b8' },
+              border: { display: false },
+              grid: { color: '#F1F5F9' },
+              ticks: { color: '#6B7280' },
+              title: {
+                display: true,
+                text: 'Count',
+                color: '#374151',
+                font: { size: 12, weight: 500 },
+              },
             },
           },
         },

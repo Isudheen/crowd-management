@@ -4,10 +4,11 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { KloudspotLogo } from '../../../shared/components/kloudspot-logo/kloudspot-logo';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, KloudspotLogo],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

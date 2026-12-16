@@ -27,25 +27,22 @@ export class Dashboard {
       this.socketService.status() === 'connected' &&
       this.socketService.liveOccupancyForSelectedSite() !== null,
   );
-  protected readonly liveDeltaLabel = computed(() => {
+  protected readonly liveGenderLabel = computed(() => {
     const live = this.socketService.liveOccupancyForSelectedSite();
-    if (live?.genderCount) {
-      return `vs prev hr · ${live.genderCount.male}M / ${live.genderCount.female}F`;
-    }
-    return 'vs previous hour';
+    return live?.genderCount ? `${live.genderCount.male}M / ${live.genderCount.female}F` : '';
   });
 
   protected readonly includeDateInLabels = computed(() => this.datePreset() !== 'today');
 
-  protected readonly comparisonLabel = computed(() => {
+  protected readonly comparisonPeriod = computed(() => {
     const preset = this.datePreset();
     if (preset === 'last24h') {
-      return 'vs prior 24h';
+      return 'prior 24h';
     }
     if (preset === 'last7d') {
-      return 'vs prior 7d';
+      return 'prior 7d';
     }
-    return 'vs yesterday';
+    return 'yesterday';
   });
 
   protected readonly footfallLabel = computed(() => {
@@ -66,16 +63,24 @@ export class Dashboard {
   });
 
   protected readonly footfallDisplay = computed(() => {
-    const value = this.analytics.footfallResource.value()?.footfall;
+    const value = this.analytics.footfallResource.hasValue()
+      ? this.analytics.footfallResource.value().footfall
+      : undefined;
     return value === undefined ? '—' : NUMBER_FORMAT.format(value);
   });
 
   protected readonly dwellDisplay = computed(() =>
-    formatDwellMinutes(this.analytics.dwellResource.value()?.avgDwellMinutes),
+    formatDwellMinutes(
+      this.analytics.dwellResource.hasValue()
+        ? this.analytics.dwellResource.value().avgDwellMinutes
+        : undefined,
+    ),
   );
 
   protected readonly dwellSubtitle = computed(() => {
-    const records = this.analytics.dwellResource.value()?.dwellRecords;
+    const records = this.analytics.dwellResource.hasValue()
+      ? this.analytics.dwellResource.value().dwellRecords
+      : undefined;
     return records !== undefined ? `${NUMBER_FORMAT.format(records)} dwell records` : '';
   });
 

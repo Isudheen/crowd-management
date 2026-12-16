@@ -107,7 +107,8 @@ describe('AppShell', () => {
     ).map((o) => o.textContent?.trim());
     expect(siteOptions).toEqual(['Dubai Mall (Dubai)', 'Tokyo Station (Tokyo)']);
 
-    expect(el.textContent).toContain('Test Account');
+    expect(el.textContent).toContain('TA');
+    expect(el.querySelector('[title*="Test Account"]')).not.toBeNull();
     expect(el.textContent).toContain('Live');
     expect(el.querySelector('button[aria-label="Alerts"]')?.textContent).toContain('3');
   });
@@ -134,7 +135,7 @@ describe('AppShell', () => {
     expect(toggleDrawerSpy).toHaveBeenCalledTimes(1);
 
     const signOutBtn = Array.from(el.querySelectorAll('button')).find(
-      (b) => b.textContent?.trim() === 'Sign out',
+      (b) => b.textContent?.trim() === 'Logout',
     );
     signOutBtn?.click();
     expect(logoutSpy).toHaveBeenCalledTimes(1);

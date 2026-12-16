@@ -1,22 +1,15 @@
-<section class="mx-auto max-w-7xl space-y-6">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="text-xl font-semibold text-white">Crowd Entries</h1>
-      @if (selectedSite(); as site) {
-        <p class="mt-0.5 text-xs text-slate-400">
-          Visit-level entry and exit records for {{ site.name }} ({{ site.timezone }})
-        </p>
-      }
-    </div>
+<section class="mx-auto max-w-7xl space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
+    <p>{{ rangeSummary() }}</p>
 
     <div class="flex items-center gap-2.5">
-      <label class="text-xs text-slate-400" for="page-size-select">Rows</label>
+      <label class="text-xs text-gray-500" for="page-size-select">Rows</label>
       <select
         id="page-size-select"
         aria-label="Rows per page"
         [value]="pageSize()"
         (change)="onPageSizeChange($event)"
-        class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:border-teal-400 focus:outline-none"
+        class="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-800 focus:border-[#00948E] focus:outline-none"
       >
         @for (size of pageSizeOptions; track size) {
           <option [value]="size">{{ size }}</option>
@@ -26,7 +19,7 @@
       <button
         type="button"
         (click)="refresh()"
-        class="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800"
+        class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
       >
         Refresh
       </button>
@@ -34,98 +27,74 @@
   </div>
 
   @if (!selectedSite()) {
-    <div
-      class="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400"
-    >
+    <div class="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
       Select or wait for a site to view crowd entries.
     </div>
   } @else if (entriesResource.isLoading()) {
-    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
+    <div class="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
       @for (row of [1, 2, 3, 4, 5]; track row) {
-        <div class="h-10 w-full animate-pulse rounded-lg bg-slate-800/70"></div>
+        <div class="h-10 w-full animate-pulse rounded-lg bg-gray-100"></div>
       }
     </div>
   } @else if (entriesResource.error()) {
     <div
-      class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-8 text-center"
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border border-red-200 bg-red-50 p-8 text-center"
     >
-      <p class="text-sm text-rose-200">Unable to load crowd entry records.</p>
+      <p class="text-sm text-red-700">Unable to load crowd entry records.</p>
       <button
         type="button"
         (click)="entriesResource.reload()"
-        class="rounded-lg border border-rose-400/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-medium text-rose-100 hover:bg-rose-500/25"
+        class="rounded-md border border-red-300 bg-white px-3.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
       >
         Retry
       </button>
     </div>
   } @else {
-    <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80">
+    <div class="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-2xs">
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-800 text-left text-sm">
-          <thead
-            class="bg-slate-950/60 text-xs font-medium uppercase tracking-wider text-slate-400"
-          >
+        <table class="min-w-full divide-y divide-gray-100 text-left text-sm">
+          <thead class="bg-[#E8E8E8] text-xs font-semibold text-gray-900 sm:text-sm">
             <tr>
-              <th scope="col" class="px-4 py-3.5">Visitor</th>
-              <th scope="col" class="px-4 py-3.5">Gender</th>
-              <th scope="col" class="px-4 py-3.5">Zone</th>
-              <th scope="col" class="px-4 py-3.5">Entry Time</th>
-              <th scope="col" class="px-4 py-3.5">Exit Time</th>
-              <th scope="col" class="px-4 py-3.5 text-right">Dwell Time</th>
+              <th scope="col" class="px-5 py-3.5">Name</th>
+              <th scope="col" class="px-5 py-3.5">Sex</th>
+              <th scope="col" class="px-5 py-3.5">Entry</th>
+              <th scope="col" class="px-5 py-3.5">Exit</th>
+              <th scope="col" class="px-5 py-3.5">Dwell Time</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-800/80 text-slate-200">
+          <tbody class="divide-y divide-gray-100 text-gray-700">
             @for (record of records(); track record.personId + '-' + record.entryUtc) {
-              <tr class="transition hover:bg-slate-800/40">
-                <td class="whitespace-nowrap px-4 py-3 font-medium text-white">
-                  {{ record.personName }}
-                </td>
-                <td class="whitespace-nowrap px-4 py-3 capitalize text-slate-300">
-                  {{ record.gender || '—' }}
-                </td>
-                <td class="whitespace-nowrap px-4 py-3">
-                  <div class="flex items-center gap-2">
-                    <span class="text-slate-300">{{ record.zoneName }}</span>
+              <tr class="transition hover:bg-gray-50/70" [title]="record.zoneName">
+                <td class="whitespace-nowrap px-5 py-3">
+                  <div class="flex items-center gap-3">
                     <span
-                      class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
-                      [class.bg-rose-500/15]="record.severity === 'high'"
-                      [class.text-rose-300]="record.severity === 'high'"
-                      [class.bg-amber-500/15]="record.severity === 'medium'"
-                      [class.text-amber-300]="record.severity === 'medium'"
-                      [class.bg-slate-800]="
-                        record.severity !== 'high' && record.severity !== 'medium'
-                      "
-                      [class.text-slate-300]="
-                        record.severity !== 'high' && record.severity !== 'medium'
-                      "
+                      class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+                      [class.bg-teal-100]="record.gender === 'female'"
+                      [class.text-teal-800]="record.gender === 'female'"
+                      [class.bg-slate-200]="record.gender !== 'female'"
+                      [class.text-slate-700]="record.gender !== 'female'"
                     >
-                      {{ record.severity }}
+                      {{ initials(record.personName) }}
                     </span>
+                    <span class="font-medium text-gray-800">{{ record.personName }}</span>
                   </div>
                 </td>
-                <td class="whitespace-nowrap px-4 py-3 text-slate-300 tabular-nums">
-                  {{ record.entryLocal }}
+                <td class="whitespace-nowrap px-5 py-3 capitalize text-gray-600">
+                  {{ record.gender || '--' }}
                 </td>
-                <td class="whitespace-nowrap px-4 py-3 tabular-nums">
-                  @if (record.exitLocal; as exitTime) {
-                    <span class="text-slate-300">{{ exitTime }}</span>
-                  } @else {
-                    <span
-                      class="inline-flex items-center rounded-full bg-teal-500/15 px-2.5 py-0.5 text-xs font-medium text-teal-300 ring-1 ring-inset ring-teal-500/30"
-                    >
-                      Still Inside
-                    </span>
-                  }
+                <td class="whitespace-nowrap px-5 py-3 text-gray-600 tabular-nums">
+                  {{ formatTime(record.entryUtc, record.entryLocal) }}
                 </td>
-                <td
-                  class="whitespace-nowrap px-4 py-3 text-right font-medium text-slate-200 tabular-nums"
-                >
+                <td class="whitespace-nowrap px-5 py-3 text-gray-600 tabular-nums">
+                  {{ formatTime(record.exitUtc, record.exitLocal) }}
+                </td>
+                <td class="whitespace-nowrap px-5 py-3 text-gray-700 tabular-nums">
                   {{ formatDwell(record) }}
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="6" class="px-4 py-10 text-center text-sm text-slate-400">
+                <td colspan="5" class="px-5 py-10 text-center text-sm text-gray-500">
                   No visitor entry records found for this time range.
                 </td>
               </tr>
@@ -133,49 +102,61 @@
           </tbody>
         </table>
       </div>
-
-      <div
-        class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-950/40 px-4 py-3 text-xs text-slate-400"
-      >
-        <p>{{ rangeSummary() }}</p>
-
-        <nav aria-label="Pagination" class="flex items-center gap-1.5">
-          <button
-            type="button"
-            [disabled]="pageNumber() <= 1"
-            (click)="goToPage(pageNumber() - 1)"
-            class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-medium text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Previous
-          </button>
-
-          @for (page of visiblePages(); track page) {
-            <button
-              type="button"
-              (click)="goToPage(page)"
-              [attr.aria-current]="page === pageNumber() ? 'page' : null"
-              class="rounded-lg border px-2.5 py-1.5 font-medium tabular-nums transition"
-              [class.border-teal-500]="page === pageNumber()"
-              [class.bg-teal-500/15]="page === pageNumber()"
-              [class.text-teal-300]="page === pageNumber()"
-              [class.border-slate-700]="page !== pageNumber()"
-              [class.bg-slate-900]="page !== pageNumber()"
-              [class.text-slate-300]="page !== pageNumber()"
-            >
-              {{ page }}
-            </button>
-          }
-
-          <button
-            type="button"
-            [disabled]="pageNumber() >= totalPages()"
-            (click)="goToPage(pageNumber() + 1)"
-            class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-medium text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Next
-          </button>
-        </nav>
-      </div>
     </div>
+
+    <nav aria-label="Pagination" class="flex items-center justify-center gap-2 pt-1 text-sm">
+      <button
+        type="button"
+        aria-label="Previous page"
+        [disabled]="pageNumber() <= 1"
+        (click)="goToPage(pageNumber() - 1)"
+        class="rounded-md px-2 py-1 text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        &lt;
+      </button>
+
+      @for (page of visiblePages(); track page) {
+        <button
+          type="button"
+          (click)="goToPage(page)"
+          [attr.aria-current]="page === pageNumber() ? 'page' : null"
+          class="min-w-[28px] px-1.5 py-1 text-center tabular-nums transition"
+          [class.border-b-2]="page === pageNumber()"
+          [class.border-[#00948E]]="page === pageNumber()"
+          [class.font-semibold]="page === pageNumber()"
+          [class.text-gray-900]="page === pageNumber()"
+          [class.text-gray-600]="page !== pageNumber()"
+          [class.hover:text-gray-900]="page !== pageNumber()"
+        >
+          {{ page }}
+        </button>
+      }
+
+      @if (showTrailingEllipsis()) {
+        <span class="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs text-gray-500">
+          ...
+        </span>
+      }
+
+      @if (showLastPage()) {
+        <button
+          type="button"
+          (click)="goToPage(totalPages())"
+          class="min-w-[28px] px-1.5 py-1 text-center text-gray-600 tabular-nums transition hover:text-gray-900"
+        >
+          {{ totalPages() }}
+        </button>
+      }
+
+      <button
+        type="button"
+        aria-label="Next page"
+        [disabled]="pageNumber() >= totalPages()"
+        (click)="goToPage(pageNumber() + 1)"
+        class="rounded-md px-2 py-1 text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        &gt;
+      </button>
+    </nav>
   }
 </section>

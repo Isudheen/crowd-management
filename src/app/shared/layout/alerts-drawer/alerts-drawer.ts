@@ -21,12 +21,22 @@ export class AlertsDrawer {
     this.currentSiteOnly.set(siteOnly);
   }
 
-  protected formatTimestamp(ts: number): string {
-    return new Intl.DateTimeFormat('en-GB', {
+  protected formatDateTime(ts: number): string {
+    const date = new Date(ts);
+    const datePart = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: '2-digit',
+      year: 'numeric',
+    }).format(date);
+    const timePart = new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit',
       minute: '2-digit',
-      second: '2-digit',
       hour12: false,
-    }).format(new Date(ts));
+    }).format(date);
+    return `${datePart.replace(',', '')} ${timePart}`;
+  }
+
+  protected actionText(direction: string): string {
+    return direction === 'exit' ? 'Exited' : 'Entered';
   }
 }

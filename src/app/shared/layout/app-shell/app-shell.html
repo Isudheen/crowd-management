@@ -1,116 +1,293 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 flex">
+<div class="min-h-screen bg-[#f7f8fa] text-gray-900 flex">
   @if (mobileMenuOpen()) {
     <div
-      class="fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-xs lg:hidden"
+      class="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs lg:hidden"
       (click)="closeMobileMenu()"
     ></div>
   }
 
   <aside
-    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-800 bg-slate-900 transition-transform duration-200 lg:static lg:translate-x-0"
+    class="kloudspot-wireframe-bg fixed inset-y-0 left-0 z-40 flex flex-col text-white transition-all duration-200 lg:static lg:translate-x-0"
+    [class.w-56]="!sidebarCollapsed()"
+    [class.lg:w-[72px]]="sidebarCollapsed()"
     [class.translate-x-0]="mobileMenuOpen()"
     [class.-translate-x-full]="!mobileMenuOpen()"
   >
-    <div class="flex h-16 items-center justify-between border-b border-slate-800 px-5">
-      <div class="flex items-center gap-2.5">
-        <span
-          class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500 text-sm font-bold text-slate-950"
+    <div class="flex h-16 items-center justify-between px-4">
+      @if (!sidebarCollapsed()) {
+        <app-kloudspot-logo />
+      }
+      <button
+        type="button"
+        (click)="toggleSidebarCollapse()"
+        aria-label="Toggle sidebar"
+        class="hidden rounded-md p-1.5 text-white/80 hover:bg-white/10 hover:text-white lg:inline-flex"
+      >
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
         >
-          K
-        </span>
-        <div>
-          <p class="text-sm font-semibold text-white leading-tight">Kloudspot</p>
-          <p class="text-[11px] text-slate-400">Crowd Analytics</p>
-        </div>
-      </div>
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
       <button
         type="button"
         (click)="closeMobileMenu()"
         aria-label="Close navigation"
-        class="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+        class="rounded-md p-1.5 text-white/80 hover:bg-white/10 hover:text-white lg:hidden"
       >
         ✕
       </button>
     </div>
 
-    <nav aria-label="Primary navigation" class="flex-1 space-y-1 p-3">
+    <nav aria-label="Primary navigation" class="mt-2 flex-1 space-y-1.5 pr-3">
       <a
         routerLink="/dashboard"
-        routerLinkActive="bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/30"
+        routerLinkActive="bg-white/25 text-white border-l-4 border-white font-medium"
+        #overviewRla="routerLinkActive"
+        [class.border-l-4]="!overviewRla.isActive"
+        [class.border-transparent]="!overviewRla.isActive"
+        [class.text-white/80]="!overviewRla.isActive"
         (click)="closeMobileMenu()"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        class="flex items-center gap-3 rounded-r-md py-2.5 pl-4 pr-3 text-sm transition hover:bg-white/15 hover:text-white"
       >
-        <span>Overview</span>
+        <svg
+          class="h-5 w-5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"
+          />
+        </svg>
+        @if (!sidebarCollapsed()) {
+          <span>Overview</span>
+        }
       </a>
+
       <a
         routerLink="/entries"
-        routerLinkActive="bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/30"
+        routerLinkActive="bg-white/25 text-white border-l-4 border-white font-medium"
+        #entriesRla="routerLinkActive"
+        [class.border-l-4]="!entriesRla.isActive"
+        [class.border-transparent]="!entriesRla.isActive"
+        [class.text-white/80]="!entriesRla.isActive"
         (click)="closeMobileMenu()"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        class="flex items-center gap-3 rounded-r-md py-2.5 pl-4 pr-3 text-sm transition hover:bg-white/15 hover:text-white"
       >
-        <span>Crowd Entries</span>
+        <svg
+          class="h-5 w-5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+        >
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 15 9m0 0h-4m4 0v4" />
+        </svg>
+        @if (!sidebarCollapsed()) {
+          <span>Crowd Entries</span>
+        }
       </a>
     </nav>
 
-    @if (selectedSite(); as site) {
-      <div class="border-t border-slate-800 p-4 text-xs text-slate-400">
-        <p class="font-medium text-slate-200">{{ site.name }}</p>
-        <p class="mt-0.5">{{ site.city }}, {{ site.country }} · {{ site.timezone }}</p>
-      </div>
-    }
+    <div class="p-4">
+      <button
+        type="button"
+        (click)="signOut()"
+        class="flex w-full items-center gap-3 rounded-md px-2 py-2 text-sm text-white/85 transition hover:bg-white/10 hover:text-white"
+      >
+        <svg
+          class="h-5 w-5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path stroke-linecap="round" d="M12 3v8M7.05 6.05a7 7 0 1 0 9.9 0" />
+        </svg>
+        @if (!sidebarCollapsed()) {
+          <span>Logout</span>
+        }
+      </button>
+    </div>
   </aside>
 
   <div class="flex min-w-0 flex-1 flex-col">
     <header
-      class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/90 px-4 py-3 backdrop-blur-sm sm:px-6"
+      class="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6"
     >
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <button
           type="button"
           (click)="toggleMobileMenu()"
           aria-label="Open navigation"
-          class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-sm text-slate-200 hover:bg-slate-700 lg:hidden"
+          class="rounded-md border border-gray-200 bg-white p-1.5 text-gray-600 hover:bg-gray-50 lg:hidden"
         >
-          ☰
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
         </button>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          @if (sitesLoading()) {
-            <span
-              class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-400"
+        <span class="hidden text-sm font-semibold text-gray-900 sm:inline">Crowd Solutions</span>
+        <span class="hidden h-5 w-px bg-gray-200 sm:inline"></span>
+
+        @if (sitesLoading()) {
+          <span
+            class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-500"
+          >
+            Loading sites...
+          </span>
+        } @else if (sitesError()) {
+          <button
+            type="button"
+            (click)="retrySites()"
+            class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
+          >
+            Failed to load sites · Retry
+          </button>
+        } @else {
+          <div
+            class="relative flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1.5"
+          >
+            <svg
+              class="mr-1.5 h-4 w-4 shrink-0 text-gray-700"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
             >
-              Loading sites...
-            </span>
-          } @else if (sitesError()) {
-            <button
-              type="button"
-              (click)="retrySites()"
-              class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-200 hover:bg-rose-500/20"
-            >
-              Failed to load sites · Retry
-            </button>
-          } @else {
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 21s7-5.686 7-11a7 7 0 1 0-14 0c0 5.314 7 11 7 11Z"
+              />
+              <circle cx="12" cy="10" r="2.2" />
+            </svg>
             <label class="sr-only" for="site-selector">Select site</label>
             <select
               id="site-selector"
               aria-label="Select site"
               [value]="selectedSiteId() ?? ''"
               (change)="onSiteChange($event)"
-              class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-100 focus:border-teal-400 focus:outline-none sm:text-sm"
+              class="max-w-[190px] truncate bg-transparent pr-1 text-xs font-medium text-gray-800 focus:outline-none sm:max-w-none sm:text-sm"
             >
               @for (site of sites(); track site.siteId) {
                 <option [value]="site.siteId">{{ site.name }} ({{ site.city }})</option>
               }
             </select>
-          }
+          </div>
+        }
+      </div>
 
+      <div class="flex items-center gap-3">
+        <span
+          class="hidden items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] font-medium sm:inline-flex"
+          [class.text-emerald-700]="socketStatus() === 'connected'"
+          [class.text-amber-700]="socketStatus() === 'connecting'"
+          [class.text-red-700]="socketStatus() === 'error'"
+          [class.text-gray-500]="socketStatus() === 'disconnected'"
+        >
+          <span
+            class="h-1.5 w-1.5 rounded-full"
+            [class.bg-emerald-500]="socketStatus() === 'connected'"
+            [class.bg-amber-500]="socketStatus() === 'connecting'"
+            [class.bg-red-500]="socketStatus() === 'error'"
+            [class.bg-gray-400]="socketStatus() === 'disconnected'"
+          ></span>
+          {{ socketStatus() === 'connected' ? 'Live' : socketStatus() }}
+        </span>
+
+        <div
+          class="hidden items-center rounded-full border border-gray-200 bg-white p-0.5 text-xs sm:inline-flex"
+          aria-label="Language"
+        >
+          <span
+            class="flex h-6 w-6 items-center justify-center rounded-full bg-[#47B5B0] font-medium text-white"
+          >
+            En
+          </span>
+          <span class="px-2 font-medium text-gray-600">ع</span>
+        </div>
+
+        <button
+          type="button"
+          aria-label="Alerts"
+          (click)="toggleAlerts()"
+          class="relative rounded-full p-2 text-gray-700 transition hover:bg-gray-100"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0h6Z"
+            />
+          </svg>
+          <span
+            class="absolute right-1 top-1 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-4"
+            [class.bg-red-600]="unreadAlerts() > 0"
+            [class.text-white]="unreadAlerts() > 0"
+            [class.bg-gray-200]="unreadAlerts() === 0"
+            [class.text-gray-700]="unreadAlerts() === 0"
+          >
+            {{ unreadAlerts() }}
+          </span>
+        </button>
+
+        @if (user(); as currentUser) {
+          <div
+            [title]="currentUser.name + ' (' + currentUser.email + ')'"
+            class="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A4644] text-xs font-semibold text-white select-none"
+          >
+            {{ userInitials() }}
+          </div>
+        }
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 sm:px-6">
+      <div class="mx-auto mb-5 flex max-w-7xl flex-wrap items-center justify-between gap-3">
+        <h1 class="text-xl font-semibold text-gray-900">{{ pageTitle() }}</h1>
+
+        <div
+          class="flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 shadow-2xs"
+        >
+          <svg
+            class="mr-2 h-4 w-4 text-gray-600"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <rect x="3" y="4" width="18" height="17" rx="2" />
+            <path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18" />
+          </svg>
           <label class="sr-only" for="date-preset-selector">Time range</label>
           <select
             id="date-preset-selector"
             aria-label="Time range"
             [value]="datePreset()"
             (change)="onPresetChange($event)"
-            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-100 focus:border-teal-400 focus:outline-none sm:text-sm"
+            class="bg-transparent text-xs font-medium text-gray-800 focus:outline-none sm:text-sm"
           >
             @for (preset of datePresets; track preset.value) {
               <option [value]="preset.value">{{ preset.label }}</option>
@@ -119,60 +296,6 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
-        <span
-          class="hidden items-center gap-1.5 rounded-full border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] font-medium sm:inline-flex"
-          [class.text-emerald-300]="socketStatus() === 'connected'"
-          [class.text-amber-300]="socketStatus() === 'connecting'"
-          [class.text-rose-300]="socketStatus() === 'error'"
-          [class.text-slate-400]="socketStatus() === 'disconnected'"
-        >
-          <span
-            class="h-1.5 w-1.5 rounded-full"
-            [class.bg-emerald-400]="socketStatus() === 'connected'"
-            [class.bg-amber-400]="socketStatus() === 'connecting'"
-            [class.bg-rose-400]="socketStatus() === 'error'"
-            [class.bg-slate-500]="socketStatus() === 'disconnected'"
-          ></span>
-          {{ socketStatus() === 'connected' ? 'Live' : socketStatus() }}
-        </span>
-
-        <button
-          type="button"
-          aria-label="Alerts"
-          (click)="toggleAlerts()"
-          class="relative rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
-        >
-          Alerts
-          <span
-            class="ml-1.5 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
-            [class.bg-teal-500]="unreadAlerts() > 0"
-            [class.text-slate-950]="unreadAlerts() > 0"
-            [class.bg-slate-700]="unreadAlerts() === 0"
-            [class.text-slate-200]="unreadAlerts() === 0"
-          >
-            {{ unreadAlerts() }}
-          </span>
-        </button>
-
-        @if (user(); as currentUser) {
-          <div class="hidden text-right sm:block">
-            <p class="text-xs font-medium text-slate-100">{{ currentUser.name }}</p>
-            <p class="text-[11px] text-slate-400">{{ currentUser.email }}</p>
-          </div>
-        }
-
-        <button
-          type="button"
-          (click)="signOut()"
-          class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
-        >
-          Sign out
-        </button>
-      </div>
-    </header>
-
-    <main class="flex-1 p-4 sm:p-6">
       <router-outlet />
     </main>
   </div>

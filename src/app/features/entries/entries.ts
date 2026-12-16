@@ -45,12 +45,14 @@ export class Entries {
     };
   });
 
-  protected readonly records = computed<EntryExitRecord[]>(
-    () => this.entriesResource.value()?.records ?? [],
+  protected readonly records = computed<EntryExitRecord[]>(() =>
+    this.entriesResource.hasValue() ? this.entriesResource.value().records : [],
   );
-  protected readonly totalRecords = computed(() => this.entriesResource.value()?.totalRecords ?? 0);
+  protected readonly totalRecords = computed(() =>
+    this.entriesResource.hasValue() ? this.entriesResource.value().totalRecords : 0,
+  );
   protected readonly totalPages = computed(() =>
-    Math.max(1, this.entriesResource.value()?.totalPages ?? 1),
+    this.entriesResource.hasValue() ? Math.max(1, this.entriesResource.value().totalPages) : 1,
   );
 
   protected readonly rangeSummary = computed(() => {
@@ -66,14 +68,24 @@ export class Entries {
   protected readonly visiblePages = computed<number[]>(() => {
     const total = this.totalPages();
     const current = this.pageNumber();
-    const start = Math.max(1, current - 2);
-    const end = Math.min(total, start + 4);
-    const adjustedStart = Math.max(1, end - 4);
+    const start = Math.max(1, current - 1);
+    const end = Math.min(total, start + 2);
+    const adjustedStart = Math.max(1, end - 2);
     const pages: number[] = [];
     for (let p = adjustedStart; p <= end; p++) {
       pages.push(p);
     }
     return pages;
+  });
+
+  protected readonly showTrailingEllipsis = computed(() => {
+    const pages = this.visiblePages();
+    return pages.length > 0 && pages[pages.length - 1] < this.totalPages() - 1;
+  });
+
+  protected readonly showLastPage = computed(() => {
+    const pages = this.visiblePages();
+    return pages.length > 0 && pages[pages.length - 1] < this.totalPages();
   });
 
   protected onPageSizeChange(event: Event): void {
@@ -97,8 +109,34 @@ export class Entries {
 
   protected formatDwell(record: EntryExitRecord): string {
     if (record.exitUtc === null && record.dwellMinutes === null) {
-      return 'Active';
+      return '--';
     }
     return formatDwellMinutes(record.dwellMinutes);
+  }
+
+  protected formatTime(utc: number | null, fallback: string | null): string {
+    if (utc === null) {
+      return '--';
+    }
+    const timeZone = this.selectedSite()?.timezone ?? 'UTC';
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      }).format(new Date(utc));
+    } catch {
+      return fallback ?? '--';
+    }
+  }
+
+  protected initials(name: string): string {
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('');
   }
 }

@@ -73,6 +73,7 @@ describe('Dashboard', () => {
               femalePercent: 45.8,
             }).asReadonly(),
             footfallResource: {
+              hasValue: () => true,
               value: signal({
                 siteId: 'site-1',
                 fromUtc: 0,
@@ -84,6 +85,7 @@ describe('Dashboard', () => {
               reload: vi.fn(),
             },
             dwellResource: {
+              hasValue: () => true,
               value: signal({
                 siteId: 'site-1',
                 fromUtc: 0,
@@ -121,13 +123,14 @@ describe('Dashboard', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.textContent).toContain('Dubai Mall');
+    expect(el.textContent).toContain('Occupancy');
+    expect(el.textContent).toContain('Demographics');
     expect(el.textContent).toContain('118');
     expect(el.textContent).toContain('Latest');
     expect(el.textContent).toContain('4,520');
     expect(el.textContent).toContain('22m 30s');
-    expect(el.textContent).toContain('+12.5%');
-    expect(el.textContent).toContain('54.2%');
+    expect(el.textContent).toContain('12.5% More than yesterday');
+    expect(el.textContent).toContain('54.2% Males');
 
     const refreshBtn = Array.from(el.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Refresh data'),

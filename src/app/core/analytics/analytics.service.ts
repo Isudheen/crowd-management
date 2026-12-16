@@ -77,19 +77,25 @@ export class AnalyticsService {
 
   readonly footfallDelta = computed(() =>
     computePercentDelta(
-      this.footfallResource.value()?.footfall,
-      this.previousFootfallResource.value()?.footfall,
+      this.footfallResource.hasValue() ? this.footfallResource.value().footfall : undefined,
+      this.previousFootfallResource.hasValue()
+        ? this.previousFootfallResource.value().footfall
+        : undefined,
     ),
   );
 
   readonly dwellDelta = computed(() =>
     computePercentDelta(
-      this.dwellResource.value()?.avgDwellMinutes,
-      this.previousDwellResource.value()?.avgDwellMinutes,
+      this.dwellResource.hasValue() ? this.dwellResource.value().avgDwellMinutes : undefined,
+      this.previousDwellResource.hasValue()
+        ? this.previousDwellResource.value().avgDwellMinutes
+        : undefined,
     ),
   );
 
-  readonly occupancyBuckets = computed(() => this.occupancyResource.value()?.buckets ?? []);
+  readonly occupancyBuckets = computed(() =>
+    this.occupancyResource.hasValue() ? this.occupancyResource.value().buckets : [],
+  );
 
   readonly estimatedLiveOccupancy = computed<number | null>(() => {
     const buckets = this.occupancyBuckets();
@@ -107,7 +113,9 @@ export class AnalyticsService {
     return computePercentDelta(buckets[buckets.length - 1].avg, buckets[buckets.length - 2].avg);
   });
 
-  readonly demographicsBuckets = computed(() => this.demographicsResource.value()?.buckets ?? []);
+  readonly demographicsBuckets = computed(() =>
+    this.demographicsResource.hasValue() ? this.demographicsResource.value().buckets : [],
+  );
 
   readonly demographicsTotals = computed(() => {
     const buckets = this.demographicsBuckets();
