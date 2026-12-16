@@ -1,16 +1,74 @@
-<section class="mx-auto max-w-6xl space-y-6">
-  <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-    <h1 class="text-xl font-semibold text-white">Overview Dashboard</h1>
-    @if (selectedSite(); as site) {
-      <p class="mt-1 text-sm text-slate-400">
-        Monitoring <span class="font-medium text-slate-200">{{ site.name }}</span> ({{ site.timezone }}) ·
-        Range: <span class="font-medium text-teal-300">{{ datePreset() }}</span>
-      </p>
-      <p class="mt-2 text-xs text-slate-500">
-        Window UTC: {{ timeWindows().current.fromUtc }} – {{ timeWindows().current.toUtc }}
-      </p>
-    } @else {
-      <p class="mt-1 text-sm text-slate-400">Select a site to inspect live occupancy and analytics.</p>
-    }
+<section class="mx-auto max-w-7xl space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold text-white">Overview Dashboard</h1>
+      @if (selectedSite(); as site) {
+        <p class="mt-0.5 text-xs text-slate-400">
+          {{ site.name }} · {{ site.city }}, {{ site.country }} ({{ site.timezone }})
+        </p>
+      }
+    </div>
+
+    <button
+      type="button"
+      (click)="refreshAll()"
+      class="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800"
+    >
+      Refresh data
+    </button>
   </div>
+
+  @if (!selectedSite()) {
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400">
+      Select or wait for a site to load analytics.
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <app-kpi-card
+        label="Live Occupancy"
+        [value]="liveOccupancyDisplay()"
+        [deltaPercent]="analytics.occupancyDelta()"
+        deltaLabel="vs previous hour"
+        [loading]="analytics.occupancyResource.isLoading()"
+        [liveBadge]="true"
+      />
+
+      <app-kpi-card
+        [label]="footfallLabel()"
+        [value]="footfallDisplay()"
+        [deltaPercent]="analytics.footfallDelta()"
+        [deltaLabel]="comparisonLabel()"
+        [loading]="analytics.footfallResource.isLoading()"
+      />
+
+      <app-kpi-card
+        label="Average Dwell Time"
+        [value]="dwellDisplay()"
+        [deltaPercent]="analytics.dwellDelta()"
+        [deltaLabel]="comparisonLabel()"
+        [subtitle]="dwellSubtitle()"
+        [loading]="analytics.dwellResource.isLoading()"
+      />
+    </div>
+
+    <app-occupancy-chart
+      [buckets]="analytics.occupancyBuckets()"
+      [includeDate]="includeDateInLabels()"
+      [loading]="analytics.occupancyResource.isLoading()"
+      [hasError]="!!analytics.occupancyResource.error()"
+      (retry)="analytics.occupancyResource.reload()"
+    />
+
+    <app-demographics-chart
+      [buckets]="analytics.demographicsBuckets()"
+      [maleTotal]="analytics.demographicsTotals().male"
+      [femaleTotal]="analytics.demographicsTotals().female"
+      [malePercent]="analytics.demographicsTotals().malePercent"
+      [femalePercent]="analytics.demographicsTotals().femalePercent"
+      [includeDate]="includeDateInLabels()"
+      [loading]="analytics.demographicsResource.isLoading()"
+      [hasError]="!!analytics.demographicsResource.error()"
+      (retry)="analytics.demographicsResource.reload()"
+    />
+  }
 </section>

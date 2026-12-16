@@ -1,0 +1,38 @@
+<article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+  <div class="flex items-center justify-between gap-2">
+    <p class="text-xs font-medium uppercase tracking-wider text-slate-400">{{ label() }}</p>
+    @if (liveBadge()) {
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-2.5 py-0.5 text-[11px] font-medium text-teal-300 ring-1 ring-inset ring-teal-500/30">
+        <span class="h-1.5 w-1.5 rounded-full bg-teal-400"></span>
+        Latest
+      </span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="mt-3 h-9 w-28 animate-pulse rounded-lg bg-slate-800"></div>
+    <div class="mt-3 h-4 w-36 animate-pulse rounded bg-slate-800/80"></div>
+  } @else {
+    <p class="mt-2 text-3xl font-semibold tracking-tight text-white tabular-nums">
+      {{ value() }}
+    </p>
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+      @if (formattedDelta(); as delta) {
+        <span
+          class="inline-flex items-center rounded-md px-2 py-0.5 font-medium tabular-nums"
+          [class.bg-emerald-500/15]="deltaTone() === 'up'"
+          [class.text-emerald-300]="deltaTone() === 'up'"
+          [class.bg-rose-500/15]="deltaTone() === 'down'"
+          [class.text-rose-300]="deltaTone() === 'down'"
+          [class.bg-slate-800]="deltaTone() === 'neutral'"
+          [class.text-slate-300]="deltaTone() === 'neutral'"
+        >
+          {{ delta }}
+        </span>
+        <span class="text-slate-400">{{ deltaLabel() }}</span>
+      } @else if (subtitle()) {
+        <span class="text-slate-400">{{ subtitle() }}</span>
+      }
+    </div>
+  }
+</article>
