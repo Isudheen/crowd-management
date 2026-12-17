@@ -112,8 +112,8 @@ describe('AnalyticsService', () => {
     expect(service.estimatedLiveOccupancy()).toBe(125);
     expect(service.occupancyDelta()).toBe(25.4);
     expect(service.demographicsTotals()).toEqual({
-      male: 150,
-      female: 100,
+      male: 75,
+      female: 50,
       malePercent: 60,
       femalePercent: 40,
     });

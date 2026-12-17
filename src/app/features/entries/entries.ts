@@ -120,10 +120,9 @@ export class Entries {
     }
   }
 
-  /** Advances the query window and reloads the current table page. */
+  /** Advances the query window so the entries resource refetches once. */
   protected refresh(): void {
     this.siteService.refreshTimeWindow();
-    this.entriesResource.reload();
   }
 
   /** Formats visitor dwell time or returns a dash placeholder while active. */

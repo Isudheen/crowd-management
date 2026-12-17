@@ -100,9 +100,8 @@ export class Dashboard {
     return records !== undefined ? `${NUMBER_FORMAT.format(records)} dwell records` : '';
   });
 
-  /** Advances the time window and reloads all dashboard metrics. */
+  /** Advances the time window so reactive dashboard resources refetch once. */
   protected refreshAll(): void {
     this.siteService.refreshTimeWindow();
-    this.analytics.reloadAll();
   }
 }

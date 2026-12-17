@@ -9,6 +9,11 @@ export type SocketStatus = 'disconnected' | 'connecting' | 'connected' | 'error'
 
 export type SocketFactory = (uri: string, opts?: Partial<ManagerOptions & SocketOptions>) => Socket;
 
+interface CachedOccupancy {
+  event: LiveOccupancyEvent;
+  receivedAt: number;
+}
+
 /** Injection token allowing Socket.IO client creation to be overridden in tests. */
 export const SOCKET_IO_FACTORY = new InjectionToken<SocketFactory>('SOCKET_IO_FACTORY', {
   providedIn: 'root',
@@ -16,6 +21,8 @@ export const SOCKET_IO_FACTORY = new InjectionToken<SocketFactory>('SOCKET_IO_FA
 });
 
 const MAX_ALERTS = 50;
+const LIVE_STALE_MS = 60_000;
+const FRESHNESS_TICK_MS = 15_000;
 
 @Injectable({ providedIn: 'root' })
 export class SocketService {
@@ -24,10 +31,11 @@ export class SocketService {
   private readonly socketFactory = inject(SOCKET_IO_FACTORY);
 
   private readonly statusSignal = signal<SocketStatus>('disconnected');
-  private readonly occupancyBySiteSignal = signal<Record<string, LiveOccupancyEvent>>({});
+  private readonly occupancyBySiteSignal = signal<Record<string, CachedOccupancy>>({});
   private readonly alertsSignal = signal<AlertEvent[]>([]);
   private readonly unreadCountSignal = signal(0);
   private readonly drawerOpenSignal = signal(false);
+  private readonly freshnessNow = signal(Date.now());
 
   /** Current Socket.IO connection state. */
   readonly status = this.statusSignal.asReadonly();
@@ -41,13 +49,17 @@ export class SocketService {
   /** Whether the alerts slide-over drawer is open. */
   readonly drawerOpen = this.drawerOpenSignal.asReadonly();
 
-  /** Latest live occupancy payload for the currently selected site. */
+  /** Latest non-stale live occupancy payload for the selected site while connected. */
   readonly liveOccupancyForSelectedSite = computed<LiveOccupancyEvent | null>(() => {
     const siteId = this.siteService.selectedSiteId();
-    if (!siteId) {
+    if (!siteId || this.statusSignal() !== 'connected') {
       return null;
     }
-    return this.occupancyBySiteSignal()[siteId] ?? null;
+    const cached = this.occupancyBySiteSignal()[siteId];
+    if (!cached) {
+      return null;
+    }
+    return this.freshnessNow() - cached.receivedAt <= LIVE_STALE_MS ? cached.event : null;
   });
 
   /** Alerts filtered to the currently selected site. */
@@ -77,7 +89,12 @@ export class SocketService {
         transports: ['websocket', 'polling'],
       });
 
+      const freshnessTimer = setInterval(() => {
+        this.freshnessNow.set(Date.now());
+      }, FRESHNESS_TICK_MS);
+
       socket.on('connect', () => {
+        this.freshnessNow.set(Date.now());
         this.statusSignal.set('connected');
       });
 
@@ -93,9 +110,11 @@ export class SocketService {
         if (!payload?.siteId) {
           return;
         }
+        const now = Date.now();
+        this.freshnessNow.set(now);
         this.occupancyBySiteSignal.update((current) => ({
           ...current,
-          [payload.siteId]: payload,
+          [payload.siteId]: { event: payload, receivedAt: now },
         }));
       });
 
@@ -110,6 +129,7 @@ export class SocketService {
       });
 
       onCleanup(() => {
+        clearInterval(freshnessTimer);
         socket.disconnect();
       });
     });

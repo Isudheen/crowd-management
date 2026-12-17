@@ -141,4 +141,35 @@ describe('SocketService', () => {
     expect(fakeSocket.disconnect).toHaveBeenCalledTimes(1);
     expect(service.status()).toBe('disconnected');
   });
+
+  it('clears live occupancy when disconnected or when cached event becomes stale', () => {
+    vi.useFakeTimers();
+    token.set('jwt-abc');
+    isAuthenticated.set(true);
+
+    const service = TestBed.inject(SocketService);
+    TestBed.tick();
+    fakeSocket.emitServer('connect');
+
+    const occupancy: LiveOccupancyEvent = {
+      ts: Date.now(),
+      siteId: 'site-1',
+      siteOccupancy: 142,
+      zoneId: 'z-1',
+      zoneOccupancy: 48,
+    };
+    fakeSocket.emitServer('live_occupancy', occupancy);
+    expect(service.liveOccupancyForSelectedSite()).toEqual(occupancy);
+
+    fakeSocket.emitServer('disconnect');
+    expect(service.liveOccupancyForSelectedSite()).toBeNull();
+
+    fakeSocket.emitServer('connect');
+    fakeSocket.emitServer('live_occupancy', occupancy);
+    expect(service.liveOccupancyForSelectedSite()).toEqual(occupancy);
+
+    vi.advanceTimersByTime(75_000);
+    expect(service.liveOccupancyForSelectedSite()).toBeNull();
+    vi.useRealTimers();
+  });
 });

@@ -72,7 +72,7 @@ export class SiteService {
 
   /** Advances the anchor timestamp to include the latest analytics data. */
   refreshTimeWindow(): void {
-    this.referenceTime.set(Date.now());
+    this.referenceTime.update((prev) => Math.max(Date.now(), prev + 1));
   }
 
   /** Retries loading the sites list. */

@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { vi } from 'vitest';
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
@@ -112,5 +114,78 @@ describe('AuthService', () => {
     expect(service.user()).toBeNull();
     expect(service.isAuthenticated()).toBe(false);
     expect(localStorage.getItem('kloudspot_auth_token')).toBeNull();
+  });
+
+  it('rejects JWT payloads missing required JwtClaims fields', () => {
+    const partialToken = makeJwt({
+      sub: '1',
+      email: 'test@test.com',
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    localStorage.setItem('kloudspot_auth_token', partialToken);
+
+    const service = TestBed.inject(AuthService);
+    expect(service.token()).toBeNull();
+    expect(service.isAuthenticated()).toBe(false);
+    expect(localStorage.getItem('kloudspot_auth_token')).toBeNull();
+  });
+
+  it('proactively logs out and redirects when the token expires', () => {
+    vi.useFakeTimers();
+    const nowSec = Math.floor(Date.now() / 1000);
+    const shortLivedToken = makeJwt({
+      sub: '1',
+      email: 'test@test.com',
+      name: 'Test Account',
+      role: 'user',
+      iat: nowSec,
+      exp: nowSec + 5,
+    });
+    localStorage.setItem('kloudspot_auth_token', shortLivedToken);
+
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const service = TestBed.inject(AuthService);
+    TestBed.tick();
+    expect(service.isAuthenticated()).toBe(true);
+
+    vi.advanceTimersByTime(5100);
+
+    expect(service.isAuthenticated()).toBe(false);
+    expect(service.token()).toBeNull();
+    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    vi.useRealTimers();
+  });
+
+  it('reschedules expiry checks for tokens longer than 24.8 days', () => {
+    vi.useFakeTimers();
+    const nowSec = Math.floor(Date.now() / 1000);
+    const thirtyDaysSec = 30 * 86_400;
+    const longLivedToken = makeJwt({
+      sub: '1',
+      email: 'test@test.com',
+      name: 'Test Account',
+      role: 'user',
+      iat: nowSec,
+      exp: nowSec + thirtyDaysSec,
+    });
+    localStorage.setItem('kloudspot_auth_token', longLivedToken);
+
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const service = TestBed.inject(AuthService);
+    TestBed.tick();
+    expect(service.isAuthenticated()).toBe(true);
+
+    vi.advanceTimersByTime(2_147_483_647);
+    expect(service.isAuthenticated()).toBe(true);
+    expect(navigateSpy).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(thirtyDaysSec * 1000 - 2_147_483_647 + 1000);
+    expect(service.isAuthenticated()).toBe(false);
+    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    vi.useRealTimers();
   });
 });

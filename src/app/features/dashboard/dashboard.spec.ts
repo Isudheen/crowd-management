@@ -137,7 +137,7 @@ describe('Dashboard', () => {
     );
     refreshBtn?.click();
     expect(refreshTimeWindow).toHaveBeenCalledTimes(1);
-    expect(reloadAll).toHaveBeenCalledTimes(1);
+    expect(reloadAll).not.toHaveBeenCalled();
   });
 
   it('overrides live occupancy with real-time socket payload when connected', () => {

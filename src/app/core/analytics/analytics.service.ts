@@ -129,21 +129,24 @@ export class AnalyticsService {
     this.demographicsResource.hasValue() ? this.demographicsResource.value().buckets : [],
   );
 
-  /** Aggregated male/female totals and percentage shares across all buckets. */
+  /** Average hourly male/female presence and percentage shares across the active window. */
   readonly demographicsTotals = computed(() => {
     const buckets = this.demographicsBuckets();
-    let male = 0;
-    let female = 0;
-    for (const bucket of buckets) {
-      male += bucket.male;
-      female += bucket.female;
+    if (buckets.length === 0) {
+      return { male: 0, female: 0, malePercent: 0, femalePercent: 0 };
     }
-    const total = male + female;
+    let maleSum = 0;
+    let femaleSum = 0;
+    for (const bucket of buckets) {
+      maleSum += bucket.male;
+      femaleSum += bucket.female;
+    }
+    const total = maleSum + femaleSum;
     return {
-      male: Math.round(male),
-      female: Math.round(female),
-      malePercent: total > 0 ? Math.round((male / total) * 1000) / 10 : 0,
-      femalePercent: total > 0 ? Math.round((female / total) * 1000) / 10 : 0,
+      male: Math.round((maleSum / buckets.length) * 10) / 10,
+      female: Math.round((femaleSum / buckets.length) * 10) / 10,
+      malePercent: total > 0 ? Math.round((maleSum / total) * 1000) / 10 : 0,
+      femalePercent: total > 0 ? Math.round((femaleSum / total) * 1000) / 10 : 0,
     };
   });
 

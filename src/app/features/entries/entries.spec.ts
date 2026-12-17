@@ -201,4 +201,24 @@ describe('Entries', () => {
     const retryReq = httpTesting.expectOne(`${environment.apiBaseUrl}/api/analytics/entry-exit`);
     retryReq.flush(PAGE_1_RESPONSE);
   });
+
+  it('refreshes via time window without issuing a duplicate reload request', async () => {
+    const fixture = TestBed.createComponent(Entries);
+    fixture.detectChanges();
+
+    httpTesting
+      .expectOne(`${environment.apiBaseUrl}/api/analytics/entry-exit`)
+      .flush(PAGE_1_RESPONSE);
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const refreshBtn = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((b) => b.textContent?.trim() === 'Refresh')!;
+    refreshBtn.click();
+    fixture.detectChanges();
+
+    expect(refreshTimeWindowSpy).toHaveBeenCalledTimes(1);
+    httpTesting.expectNone(`${environment.apiBaseUrl}/api/analytics/entry-exit`);
+  });
 });
