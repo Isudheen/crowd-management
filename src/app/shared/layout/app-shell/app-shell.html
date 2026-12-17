@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#f7f8fa] text-gray-900 flex">
+<div class="h-dvh overflow-hidden bg-[#f7f8fa] text-gray-900 flex">
   @if (mobileMenuOpen()) {
     <div
       class="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs lg:hidden"
@@ -7,8 +7,8 @@
   }
 
   <aside
-    class="kloudspot-wireframe-bg fixed inset-y-0 left-0 z-40 flex h-screen flex-col overflow-hidden text-white transition-all duration-200 lg:sticky lg:top-0 lg:translate-x-0"
-    [class.w-56]="!sidebarCollapsed()"
+    class="kloudspot-wireframe-bg fixed inset-y-0 left-0 z-40 flex h-dvh w-56 shrink-0 flex-col overflow-hidden overscroll-contain text-white transition-all duration-200 lg:static lg:h-full lg:translate-x-0"
+    [class.lg:w-56]="!sidebarCollapsed()"
     [class.lg:w-[72px]]="sidebarCollapsed()"
     [class.translate-x-0]="mobileMenuOpen()"
     [class.-translate-x-full]="!mobileMenuOpen()"
@@ -120,9 +120,9 @@
     </div>
   </aside>
 
-  <div class="flex min-w-0 flex-1 flex-col">
+  <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
     <header
-      class="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6"
+      class="z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6"
     >
       <div class="flex items-center gap-3 min-w-0">
         <button
@@ -300,7 +300,7 @@
       </div>
     </header>
 
-    <main class="flex-1 px-4 py-5 sm:px-6">
+    <main class="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
       <div class="mx-auto mb-5 flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-semibold text-gray-900">{{ pageTitle() }}</h1>
 

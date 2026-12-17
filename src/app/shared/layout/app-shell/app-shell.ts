@@ -15,7 +15,7 @@ import { AlertsDrawer } from '../alerts-drawer/alerts-drawer';
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
   host: {
-    '(document:keydown.escape)': 'closeUserMenu()',
+    '(document:keydown.escape)': 'closeOverlays()',
     '(document:click)': 'onDocumentClick($event)',
   },
 })
@@ -116,6 +116,12 @@ export class AppShell {
   /** Closes the header user profile menu. */
   protected closeUserMenu(): void {
     this.userMenuOpen.set(false);
+  }
+
+  /** Closes transient navigation and profile overlays. */
+  protected closeOverlays(): void {
+    this.closeUserMenu();
+    this.closeMobileMenu();
   }
 
   /** Closes the user menu when clicking outside its container. */
