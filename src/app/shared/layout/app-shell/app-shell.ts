@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
@@ -14,12 +14,17 @@ import { AlertsDrawer } from '../alerts-drawer/alerts-drawer';
   imports: [RouterOutlet, RouterLink, RouterLinkActive, AlertsDrawer, KloudspotLogo],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
+  host: {
+    '(document:keydown.escape)': 'closeUserMenu()',
+    '(document:click)': 'onDocumentClick($event)',
+  },
 })
 export class AppShell {
   private readonly authService = inject(AuthService);
   private readonly siteService = inject(SiteService);
   private readonly socketService = inject(SocketService);
   private readonly router = inject(Router);
+  private readonly userMenuContainer = viewChild<ElementRef<HTMLElement>>('userMenuContainer');
 
   /** Authenticated user claims for the profile badge. */
   protected readonly user = this.authService.user;
@@ -50,6 +55,9 @@ export class AppShell {
 
   /** Controls collapsed rail state on desktop viewports. */
   protected readonly sidebarCollapsed = signal(false);
+
+  /** Controls the header user profile dropdown menu visibility. */
+  protected readonly userMenuOpen = signal(false);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -100,6 +108,28 @@ export class AppShell {
     this.sidebarCollapsed.update((collapsed) => !collapsed);
   }
 
+  /** Toggles the header user profile menu. */
+  protected toggleUserMenu(): void {
+    this.userMenuOpen.update((open) => !open);
+  }
+
+  /** Closes the header user profile menu. */
+  protected closeUserMenu(): void {
+    this.userMenuOpen.set(false);
+  }
+
+  /** Closes the user menu when clicking outside its container. */
+  protected onDocumentClick(event: MouseEvent): void {
+    if (!this.userMenuOpen()) {
+      return;
+    }
+    const container = this.userMenuContainer()?.nativeElement;
+    const target = event.target as Node | null;
+    if (container && target && !container.contains(target)) {
+      this.closeUserMenu();
+    }
+  }
+
   /** Updates the selected site when the header dropdown changes. */
   protected onSiteChange(event: Event): void {
     const siteId = (event.target as HTMLSelectElement).value;
@@ -121,11 +151,13 @@ export class AppShell {
 
   /** Opens or closes the live alerts drawer. */
   protected toggleAlerts(): void {
+    this.closeUserMenu();
     this.socketService.toggleDrawer();
   }
 
   /** Ends the current session and redirects to the login page. */
   protected signOut(): void {
+    this.closeUserMenu();
     this.authService.logout();
     void this.router.navigate(['/login']);
   }

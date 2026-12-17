@@ -7,13 +7,13 @@
   }
 
   <aside
-    class="kloudspot-wireframe-bg fixed inset-y-0 left-0 z-40 flex flex-col text-white transition-all duration-200 lg:static lg:translate-x-0"
+    class="kloudspot-wireframe-bg fixed inset-y-0 left-0 z-40 flex h-screen flex-col overflow-hidden text-white transition-all duration-200 lg:sticky lg:top-0 lg:translate-x-0"
     [class.w-56]="!sidebarCollapsed()"
     [class.lg:w-[72px]]="sidebarCollapsed()"
     [class.translate-x-0]="mobileMenuOpen()"
     [class.-translate-x-full]="!mobileMenuOpen()"
   >
-    <div class="flex h-16 items-center justify-between px-4">
+    <div class="flex h-16 shrink-0 items-center justify-between px-4">
       @if (!sidebarCollapsed()) {
         <app-kloudspot-logo />
       }
@@ -43,7 +43,7 @@
       </button>
     </div>
 
-    <nav aria-label="Primary navigation" class="mt-2 flex-1 space-y-1.5 pr-3">
+    <nav aria-label="Primary navigation" class="mt-2 flex-1 space-y-1.5 overflow-y-auto pr-3">
       <a
         routerLink="/dashboard"
         routerLinkActive="bg-white/25 text-white border-l-4 border-white font-medium"
@@ -98,7 +98,7 @@
       </a>
     </nav>
 
-    <div class="p-4">
+    <div class="shrink-0 p-4">
       <button
         type="button"
         (click)="signOut()"
@@ -253,11 +253,48 @@
         </button>
 
         @if (user(); as currentUser) {
-          <div
-            [title]="currentUser.name + ' (' + currentUser.email + ')'"
-            class="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A4644] text-xs font-semibold text-white select-none"
-          >
-            {{ userInitials() }}
+          <div #userMenuContainer class="relative">
+            <button
+              type="button"
+              (click)="toggleUserMenu()"
+              aria-label="User menu"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="userMenuOpen()"
+              [title]="currentUser.name + ' (' + currentUser.email + ')'"
+              class="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A4644] text-xs font-semibold text-white transition hover:ring-2 hover:ring-[#00948E]/40 focus:outline-none focus:ring-2 focus:ring-[#00948E]/50"
+            >
+              {{ userInitials() }}
+            </button>
+
+            @if (userMenuOpen()) {
+              <div
+                role="menu"
+                aria-label="User actions"
+                class="absolute right-0 mt-2 w-56 rounded-xl border border-gray-200 bg-white py-1.5 shadow-lg z-30"
+              >
+                <div class="border-b border-gray-100 px-4 py-2.5">
+                  <p class="truncate text-sm font-medium text-gray-900">{{ currentUser.name }}</p>
+                  <p class="truncate text-xs text-gray-500">{{ currentUser.email }}</p>
+                </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  (click)="signOut()"
+                  class="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-gray-700 transition hover:bg-gray-50 hover:text-gray-900"
+                >
+                  <svg
+                    class="h-4 w-4 text-gray-500"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path stroke-linecap="round" d="M12 3v8M7.05 6.05a7 7 0 1 0 9.9 0" />
+                  </svg>
+                  <span>Logout</span>
+                </button>
+              </div>
+            }
           </div>
         }
       </div>

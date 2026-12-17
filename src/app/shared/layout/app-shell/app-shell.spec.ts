@@ -141,4 +141,46 @@ describe('AppShell', () => {
     expect(logoutSpy).toHaveBeenCalledTimes(1);
     expect(navigateSpy).toHaveBeenCalledWith(['/login']);
   });
+
+  it('opens user profile menu on avatar click and logs out from menuitem', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const fixture = TestBed.createComponent(AppShell);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('[role="menu"]')).toBeNull();
+
+    const avatarBtn = el.querySelector<HTMLButtonElement>('button[aria-label="User menu"]')!;
+    avatarBtn.click();
+    fixture.detectChanges();
+
+    const menu = el.querySelector('[role="menu"]');
+    expect(menu).not.toBeNull();
+    expect(menu?.textContent).toContain('Test Account');
+    expect(menu?.textContent).toContain('test@test.com');
+
+    const menuLogoutBtn = menu?.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    menuLogoutBtn.click();
+    fixture.detectChanges();
+
+    expect(logoutSpy).toHaveBeenCalledTimes(1);
+    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    expect(el.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it('closes user profile menu on Escape key', () => {
+    const fixture = TestBed.createComponent(AppShell);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('button[aria-label="User menu"]')?.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role="menu"]')).not.toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(el.querySelector('[role="menu"]')).toBeNull();
+  });
 });
