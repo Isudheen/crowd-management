@@ -10,17 +10,23 @@ import { SocketService } from '../../../core/realtime/socket.service';
   },
 })
 export class AlertsDrawer {
+  /** Real-time socket state backing the drawer visibility and alert feed. */
   protected readonly socket = inject(SocketService);
+
+  /** Filters alerts to the active site when enabled. */
   protected readonly currentSiteOnly = signal(false);
 
+  /** Alerts list matching the active scope filter. */
   protected readonly displayedAlerts = computed(() =>
     this.currentSiteOnly() ? this.socket.filteredAlerts() : this.socket.alerts(),
   );
 
+  /** Switches between showing all sites or only the selected site. */
   protected setScope(siteOnly: boolean): void {
     this.currentSiteOnly.set(siteOnly);
   }
 
+  /** Formats an epoch timestamp into a readable alert date and 24-hour time. */
   protected formatDateTime(ts: number): string {
     const date = new Date(ts);
     const datePart = new Intl.DateTimeFormat('en-US', {
@@ -36,6 +42,7 @@ export class AlertsDrawer {
     return `${datePart.replace(',', '')} ${timePart}`;
   }
 
+  /** Maps a socket direction value into a past-tense action label. */
   protected actionText(direction: string): string {
     return direction === 'exit' ? 'Exited' : 'Entered';
   }

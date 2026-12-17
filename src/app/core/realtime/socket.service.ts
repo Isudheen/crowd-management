@@ -9,6 +9,7 @@ export type SocketStatus = 'disconnected' | 'connecting' | 'connected' | 'error'
 
 export type SocketFactory = (uri: string, opts?: Partial<ManagerOptions & SocketOptions>) => Socket;
 
+/** Injection token allowing Socket.IO client creation to be overridden in tests. */
 export const SOCKET_IO_FACTORY = new InjectionToken<SocketFactory>('SOCKET_IO_FACTORY', {
   providedIn: 'root',
   factory: () => io,
@@ -28,11 +29,19 @@ export class SocketService {
   private readonly unreadCountSignal = signal(0);
   private readonly drawerOpenSignal = signal(false);
 
+  /** Current Socket.IO connection state. */
   readonly status = this.statusSignal.asReadonly();
+
+  /** Recent entry/exit alert events ordered newest first. */
   readonly alerts = this.alertsSignal.asReadonly();
+
+  /** Count of alerts received while the drawer was closed. */
   readonly unreadCount = this.unreadCountSignal.asReadonly();
+
+  /** Whether the alerts slide-over drawer is open. */
   readonly drawerOpen = this.drawerOpenSignal.asReadonly();
 
+  /** Latest live occupancy payload for the currently selected site. */
   readonly liveOccupancyForSelectedSite = computed<LiveOccupancyEvent | null>(() => {
     const siteId = this.siteService.selectedSiteId();
     if (!siteId) {
@@ -41,6 +50,7 @@ export class SocketService {
     return this.occupancyBySiteSignal()[siteId] ?? null;
   });
 
+  /** Alerts filtered to the currently selected site. */
   readonly filteredAlerts = computed<AlertEvent[]>(() => {
     const siteId = this.siteService.selectedSiteId();
     const all = this.alertsSignal();
@@ -105,15 +115,18 @@ export class SocketService {
     });
   }
 
+  /** Opens the alerts drawer and resets the unread badge counter. */
   openDrawer(): void {
     this.drawerOpenSignal.set(true);
     this.unreadCountSignal.set(0);
   }
 
+  /** Closes the alerts drawer. */
   closeDrawer(): void {
     this.drawerOpenSignal.set(false);
   }
 
+  /** Toggles the alerts drawer open or closed. */
   toggleDrawer(): void {
     if (this.drawerOpenSignal()) {
       this.closeDrawer();
@@ -122,6 +135,7 @@ export class SocketService {
     }
   }
 
+  /** Removes all buffered alerts and resets the unread counter. */
   clearAlerts(): void {
     this.alertsSignal.set([]);
     this.unreadCountSignal.set(0);

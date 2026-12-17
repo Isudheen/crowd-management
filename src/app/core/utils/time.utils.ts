@@ -21,6 +21,7 @@ interface ZonedParts {
   second: number;
 }
 
+/** Extracts calendar and clock components for a UTC timestamp in an IANA timezone. */
 function getZonedParts(utcMs: number, timeZone: string): ZonedParts {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone,
@@ -47,6 +48,7 @@ function getZonedParts(utcMs: number, timeZone: string): ZonedParts {
   };
 }
 
+/** Computes the UTC offset in milliseconds for a timezone at the given instant. */
 function getOffsetMs(utcMs: number, timeZone: string): number {
   const p = getZonedParts(utcMs, timeZone);
   const zonedAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
@@ -54,6 +56,7 @@ function getOffsetMs(utcMs: number, timeZone: string): number {
   return zonedAsUtc - roundedUtc;
 }
 
+/** Converts a local calendar date in an IANA timezone to its UTC midnight epoch millis. */
 function zonedDateToUtcMidnight(
   year: number,
   month: number,
@@ -65,11 +68,13 @@ function zonedDateToUtcMidnight(
   return naiveMidnight - getOffsetMs(firstGuess, timeZone);
 }
 
+/** Returns UTC epoch millis for midnight of the reference instant's local day. */
 export function getStartOfDayUtc(referenceUtcMs: number, timeZone: string): number {
   const { year, month, day } = getZonedParts(referenceUtcMs, timeZone);
   return zonedDateToUtcMidnight(year, month, day, timeZone);
 }
 
+/** Builds current and matching comparison UTC windows for the given preset and timezone. */
 export function getDateRangeWindow(
   preset: DateRangePreset,
   timeZone: string,

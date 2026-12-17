@@ -11,16 +11,22 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly tokenSignal = signal<string | null>(this.loadStoredToken());
 
+  /** Active JWT token or null when signed out. */
   readonly token = this.tokenSignal.asReadonly();
+
+  /** Decoded claims extracted from the active JWT. */
   readonly user = computed<JwtClaims | null>(() => {
     const token = this.tokenSignal();
     return token ? this.decodeClaims(token) : null;
   });
+
+  /** Whether a non-expired session is currently active. */
   readonly isAuthenticated = computed(() => {
     const claims = this.user();
     return claims !== null && !this.isExpired(claims);
   });
 
+  /** Authenticates user credentials and stores the issued JWT. */
   login(credentials: LoginRequest) {
     return this.http
       .post<LoginResponse>(`${environment.apiBaseUrl}/api/auth/login`, credentials)
@@ -32,11 +38,13 @@ export class AuthService {
       );
   }
 
+  /** Clears the active token from memory and storage. */
   logout(): void {
     this.clearStoredToken();
     this.tokenSignal.set(null);
   }
 
+  /** Loads and validates any previously persisted token on startup. */
   private loadStoredToken(): string | null {
     const stored = this.readStorage();
     if (!stored) {
@@ -52,6 +60,7 @@ export class AuthService {
     return stored;
   }
 
+  /** Parses the base64url payload segment of a JWT. */
   private decodeClaims(token: string): JwtClaims | null {
     try {
       const parts = token.split('.');
@@ -70,10 +79,12 @@ export class AuthService {
     }
   }
 
+  /** Checks whether the JWT expiration timestamp has passed. */
   private isExpired(claims: JwtClaims): boolean {
     return claims.exp * 1000 <= Date.now();
   }
 
+  /** Safely reads the stored token from localStorage. */
   private readStorage(): string | null {
     try {
       return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -82,6 +93,7 @@ export class AuthService {
     }
   }
 
+  /** Persists the JWT token in localStorage. */
   private persistToken(token: string): void {
     try {
       localStorage.setItem(TOKEN_STORAGE_KEY, token);
@@ -90,6 +102,7 @@ export class AuthService {
     }
   }
 
+  /** Removes the stored JWT token from localStorage. */
   private clearStoredToken(): void {
     try {
       localStorage.removeItem(TOKEN_STORAGE_KEY);

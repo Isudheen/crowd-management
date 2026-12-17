@@ -9,14 +9,31 @@ import { formatBucketLabel } from '../../../../core/utils/format.utils';
   styleUrl: './demographics-chart.css',
 })
 export class DemographicsChart {
+  /** Hourly male and female counts to plot. */
   readonly buckets = input<DemographicsBucket[]>([]);
+
+  /** Total aggregated male count for the doughnut breakdown. */
   readonly maleTotal = input<number>(0);
+
+  /** Total aggregated female count for the doughnut breakdown. */
   readonly femaleTotal = input<number>(0);
+
+  /** Percentage share of male visitors. */
   readonly malePercent = input<number>(0);
+
+  /** Percentage share of female visitors. */
   readonly femalePercent = input<number>(0);
+
+  /** Includes date prefixes on timeline x-axis labels. */
   readonly includeDate = input<boolean>(false);
+
+  /** Displays loading skeletons while demographics data is fetched. */
   readonly loading = input<boolean>(false);
+
+  /** Shows an error state with retry action when true. */
   readonly hasError = input<boolean>(false);
+
+  /** Emits when the user clicks retry on an error panel. */
   readonly retry = output<void>();
 
   private readonly pieCanvasRef = viewChild<ElementRef<HTMLCanvasElement>>('pieCanvas');

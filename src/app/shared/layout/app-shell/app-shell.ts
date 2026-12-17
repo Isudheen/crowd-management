@@ -21,15 +21,34 @@ export class AppShell {
   private readonly socketService = inject(SocketService);
   private readonly router = inject(Router);
 
+  /** Authenticated user claims for the profile badge. */
   protected readonly user = this.authService.user;
+
+  /** Available sites for the header site selector. */
   protected readonly sites = this.siteService.sites;
+
+  /** Currently selected site ID. */
   protected readonly selectedSiteId = this.siteService.selectedSiteId;
+
+  /** Loading state for the sites list. */
   protected readonly sitesLoading = this.siteService.isLoading;
+
+  /** Error state for the sites list. */
   protected readonly sitesError = this.siteService.error;
+
+  /** Active time range preset. */
   protected readonly datePreset = this.siteService.datePreset;
+
+  /** Live Socket.IO connection status. */
   protected readonly socketStatus = this.socketService.status;
+
+  /** Unread real-time alert count. */
   protected readonly unreadAlerts = this.socketService.unreadCount;
+
+  /** Controls the mobile navigation drawer visibility. */
   protected readonly mobileMenuOpen = signal(false);
+
+  /** Controls collapsed rail state on desktop viewports. */
   protected readonly sidebarCollapsed = signal(false);
 
   private readonly currentUrl = toSignal(
@@ -41,10 +60,12 @@ export class AppShell {
     { initialValue: this.router.url },
   );
 
+  /** Heading label derived from the active child route. */
   protected readonly pageTitle = computed(() =>
     this.currentUrl().includes('/entries') ? 'Crowd Entries' : 'Overview',
   );
 
+  /** Two-letter initials rendered inside the header user avatar. */
   protected readonly userInitials = computed(() => {
     const name = this.user()?.name?.trim();
     if (!name) {
@@ -57,24 +78,29 @@ export class AppShell {
       .join('');
   });
 
+  /** Preset options for the time range dropdown. */
   protected readonly datePresets: { value: DateRangePreset; label: string }[] = [
     { value: 'today', label: 'Today' },
     { value: 'last24h', label: 'Last 24 Hours' },
     { value: 'last7d', label: 'Last 7 Days' },
   ];
 
+  /** Toggles the mobile navigation drawer. */
   protected toggleMobileMenu(): void {
     this.mobileMenuOpen.update((open) => !open);
   }
 
+  /** Closes the mobile navigation drawer. */
   protected closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
   }
 
+  /** Toggles the desktop sidebar collapsed state. */
   protected toggleSidebarCollapse(): void {
     this.sidebarCollapsed.update((collapsed) => !collapsed);
   }
 
+  /** Updates the selected site when the header dropdown changes. */
   protected onSiteChange(event: Event): void {
     const siteId = (event.target as HTMLSelectElement).value;
     if (siteId) {
@@ -82,19 +108,23 @@ export class AppShell {
     }
   }
 
+  /** Updates the active time range preset from the dropdown. */
   protected onPresetChange(event: Event): void {
     const preset = (event.target as HTMLSelectElement).value as DateRangePreset;
     this.siteService.setDatePreset(preset);
   }
 
+  /** Retries fetching the site list after an error. */
   protected retrySites(): void {
     this.siteService.reloadSites();
   }
 
+  /** Opens or closes the live alerts drawer. */
   protected toggleAlerts(): void {
     this.socketService.toggleDrawer();
   }
 
+  /** Ends the current session and redirects to the login page. */
   protected signOut(): void {
     this.authService.logout();
     void this.router.navigate(['/login']);

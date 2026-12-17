@@ -1,3 +1,4 @@
+/** Formats a duration in decimal minutes into a compact hours/minutes/seconds label. */
 export function formatDwellMinutes(minutes: number | null | undefined): string {
   if (minutes === null || minutes === undefined || Number.isNaN(minutes)) {
     return '—';
@@ -13,6 +14,7 @@ export function formatDwellMinutes(minutes: number | null | undefined): string {
   return `${mins}m ${secs}s`;
 }
 
+/** Calculates rounded percentage change between current and baseline values. */
 export function computePercentDelta(
   current: number | null | undefined,
   previous: number | null | undefined,
@@ -26,6 +28,7 @@ export function computePercentDelta(
   return Math.round(((current - previous) / previous) * 1000) / 10;
 }
 
+/** Extracts an axis tick label from a backend local timestamp string. */
 export function formatBucketLabel(local: string, includeDate = false): string {
   const [datePart = '', timePart = ''] = local.trim().split(' ');
   const hhmm = timePart.slice(0, 5) || local;

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -16,21 +17,32 @@ export class Login {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
+  /** Controls whether the password field renders as plain text. */
   protected readonly showPassword = signal(false);
+
+  /** Tracks an in-flight authentication request. */
   protected readonly isSubmitting = signal(false);
+
+  /** Holds the API or network error message shown above the form. */
   protected readonly errorMessage = signal<string | null>(null);
+
+  /** Marks whether a submission attempt has occurred to surface field errors. */
   protected readonly submitted = signal(false);
 
+  /** Reactive login credentials form. */
   protected readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
   });
 
+  /** Toggles password masking on the input field. */
   protected togglePasswordVisibility(): void {
     this.showPassword.update((visible) => !visible);
   }
 
+  /** Validates credentials and submits the login request. */
   protected onSubmit(): void {
     this.submitted.set(true);
     this.errorMessage.set(null);
@@ -45,7 +57,10 @@ export class Login {
 
     this.authService
       .login({ email: email.trim(), password })
-      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .pipe(
+        finalize(() => this.isSubmitting.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: () => {
           void this.router.navigate(['/dashboard']);
@@ -56,11 +71,13 @@ export class Login {
       });
   }
 
+  /** Returns whether a form field should display its inline validation message. */
   protected hasFieldError(field: 'email' | 'password'): boolean {
     const control = this.form.controls[field];
     return control.invalid && (control.touched || this.submitted());
   }
 
+  /** Maps HTTP or network errors into a user-facing message. */
   private extractErrorMessage(err: unknown): string {
     if (err instanceof HttpErrorResponse) {
       const apiMessage = (err.error as { errorMessage?: string } | null)?.errorMessage;

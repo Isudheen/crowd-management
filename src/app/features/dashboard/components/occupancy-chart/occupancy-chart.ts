@@ -9,11 +9,22 @@ import { formatBucketLabel } from '../../../../core/utils/format.utils';
   styleUrl: './occupancy-chart.css',
 })
 export class OccupancyChart {
+  /** Hourly occupancy data points to plot. */
   readonly buckets = input<OccupancyBucket[]>([]);
+
+  /** Includes date prefixes on x-axis tick labels. */
   readonly includeDate = input<boolean>(false);
+
+  /** Displays a loading placeholder while data is fetched. */
   readonly loading = input<boolean>(false);
+
+  /** Shows an error banner with a retry button when true. */
   readonly hasError = input<boolean>(false);
+
+  /** Draws the dashed LIVE marker at the latest data point. */
   readonly isLive = input<boolean>(true);
+
+  /** Emits when the user triggers a retry from the error state. */
   readonly retry = output<void>();
 
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('chartCanvas');
